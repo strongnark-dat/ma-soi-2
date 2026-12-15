@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b101e" />
+  <title>Bí Ẩn Làng Ma Sói — Phòng Game Trực Tuyến</title>
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --bg-navy: #0b101e;
+      --bg-card: #111a2e;
+      --bg-card-2: #17233d;
+      --gold: #d4af37;
+      --gold-bright: #f5d77f;
+      --gold-dark: #9a7418;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; min-height: 40px; touch-action: manipulation; }
+    input, select, textarea { font-size: 16px; }
+
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* In-App Browser / HTTP Warning Banner */
+    #inapp-banner {
+      position: sticky; top: 0; z-index: 150;
+      background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 55%, #78350f 100%);
+      border-bottom: 1.5px solid var(--gold-bright);
+      padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: #fef3c7; font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+    #inapp-banner button {
+      min-height: 30px; padding: 4px 10px; border-radius: 8px;
+      background: rgba(0,0,0,0.45); color: #fde68a; border: 1px solid rgba(245,215,127,0.5);
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+
+    /* Theme Typography & Ornate Gold Panels */
+    .font-title { font-family: var(--font-serif); letter-spacing: 0.06em; }
+    .title-gold {
+      background: linear-gradient(180deg, #fff6cf 0%, #f5d77f 48%, #c08a18 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+    }
+
+    .gold-panel {
+      position: relative;
+      background: linear-gradient(165deg, rgba(17, 26, 46, 0.95) 0%, rgba(9, 14, 26, 0.98) 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.72);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(245, 215, 127, 0.12);
+    }
+    .gold-panel::before, .gold-panel::after {
+      content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none;
+    }
+    .gold-panel::before { top: 6px; left: 6px; border-top: 2px solid var(--gold-bright); border-left: 2px solid var(--gold-bright); border-top-left-radius: 3px; }
+    .gold-panel::after { bottom: 6px; right: 6px; border-bottom: 2px solid var(--gold-bright); border-right: 2px solid var(--gold-bright); border-bottom-right-radius: 3px; }
+
+    /* Buttons */
+    .btn-gold {
+      background: linear-gradient(180deg, #fbe49c 0%, #dca82a 52%, #ad7810 100%);
+      color: #140e04; font-weight: 800; border-radius: 12px;
+      border: 1.5px solid #ffefb8; padding: 9px 16px;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-navy {
+      background: linear-gradient(180deg, #1b2a47 0%, #0e172a 100%);
+      color: var(--gold-bright); font-weight: 700; border-radius: 12px;
+      border: 1.5px solid rgba(212, 175, 55, 0.62); padding: 9px 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease;
+    }
+    .btn-navy:active { transform: scale(0.97); }
+    .btn-navy:disabled { opacity: 0.6; }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%);
+      color: #fecaca; font-weight: 700; border-radius: 12px;
+      border: 1.5px solid rgba(239, 68, 68, 0.68); padding: 9px 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-success {
+      background: linear-gradient(180deg, #065f46 0%, #022c22 100%);
+      color: #a7f3d0; font-weight: 700; border-radius: 12px;
+      border: 1.5px solid rgba(16, 185, 129, 0.68); padding: 9px 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    .input-field {
+      width: 100%; min-height: 44px;
+      background: #070c17; border: 1.5px solid rgba(212, 175, 55, 0.48);
+      border-radius: 12px; padding: 10px 14px; color: #fff; outline: none;
+    }
+    .input-field:focus { border-color: var(--gold-bright); box-shadow: 0 0 0 2px rgba(245, 215, 127, 0.18); }
+
+    /* Screens & Backgrounds */
+    .screen {
+      min-height: 100dvh; width: 100%;
+      display: flex; flex-direction: column;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+    }
+    .bg-welcome-default { background: radial-gradient(circle at 50% 35%, #22304c 0%, #0d1526 52%, #05080f 100%); }
+    .bg-lobby-default { background: radial-gradient(circle at 50% 18%, rgba(245, 215, 127, 0.16) 0%, #0c1424 45%, #05080f 100%); }
+    .bg-host-default { background: radial-gradient(circle at 20% 25%, rgba(245, 158, 11, 0.18) 0%, transparent 45%), linear-gradient(180deg, #161414 0%, #0b1120 60%, #060911 100%); }
+    .bg-deck-default { background: radial-gradient(circle at 90% 8%, rgba(245, 158, 11, 0.22) 0%, transparent 45%), linear-gradient(180deg, #241810 0%, #150e0a 60%, #0d0907 100%); }
+
+    .top-bar {
+      width: 100%; max-width: 1280px; margin: 0 auto;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(7, 11, 20, 0.82); border: 1px solid rgba(212, 175, 55, 0.45);
+      font-size: 11px; color: var(--gold-bright); max-width: 66vw;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-green { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .dot-amber { background: #f59e0b; animation: blink 1.2s infinite; }
+    .dot-red { background: #ef4444; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .center-stage {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: space-between; padding: 16px 14px 32px;
+      max-width: 480px; width: 100%; margin: 0 auto;
+    }
+    .wolf-crest {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: linear-gradient(180deg, #1f2e4d 0%, #070b14 100%);
+      border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center;
+      font-size: 46px; box-shadow: 0 0 36px rgba(220, 38, 38, 0.35); margin-bottom: 12px;
+    }
+    .btn-start-big {
+      padding: 15px 52px; font-size: 18px; letter-spacing: 0.18em;
+      background: linear-gradient(180deg, #1b2c49 0%, #0b1324 100%);
+      color: var(--gold-bright); border: 2px solid var(--gold); border-radius: 14px;
+      box-shadow: 0 0 0 3px rgba(10, 16, 29, 0.9), 0 0 0 4.5px rgba(212, 175, 55, 0.55), 0 10px 28px rgba(0, 0, 0, 0.8);
+      font-weight: 800;
+    }
+    .error-box {
+      background: rgba(127, 29, 29, 0.92); border: 1.5px solid #ef4444;
+      color: #fecaca; padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; line-height: 1.45;
+    }
+    .quick-join-banner {
+      background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(16,185,129,0.18));
+      border: 1.5px solid var(--gold-bright); border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+
+    /* Deck Selection */
+    .deck-header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(16, 11, 8, 0.95); border-bottom: 1.5px solid rgba(212, 175, 55, 0.5);
+      padding: 10px 14px;
+    }
+    .deck-main { max-width: 1280px; width: 100%; margin: 0 auto; padding: 14px 12px 104px; }
+    .row-header { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; }
+    .row-badge {
+      background: linear-gradient(180deg, #f7ecd2 0%, #e4d0a4 100%);
+      color: #24180d; border: 1.5px solid #9a7432; border-radius: 6px;
+      padding: 4px 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    .deck-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 640px) { .deck-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .deck-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+    .role-card {
+      background: var(--bg-card); border: 2px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .role-card.active { border-color: var(--gold-bright); box-shadow: 0 0 16px rgba(245, 215, 127, 0.4); }
+    .role-art {
+      background: radial-gradient(circle at 50% 35%, #2d3748 0%, #0d1320 75%);
+      border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 8px;
+      padding: 10px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .role-icon { font-size: 30px; line-height: 1; }
+    .role-name {
+      margin-top: 6px; padding: 4px 6px; border-radius: 6px; text-align: center;
+      background: linear-gradient(180deg, #f8d45a 0%, #d49b1a 100%);
+      color: #161008; font-family: var(--font-serif); font-size: 12px; font-weight: 800;
+    }
+    .role-desc {
+      font-size: 10px; color: #cbd5e1; display: -webkit-box;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 28px;
+    }
+    .faction-tag { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 999px; text-transform: uppercase; }
+    .fac-wolf { background: rgba(153, 27, 27, 0.85); color: #fca5a5; }
+    .fac-villager { background: rgba(6, 95, 70, 0.85); color: #6ee7b7; }
+    .fac-third { background: rgba(88, 28, 135, 0.85); color: #d8b4fe; }
+
+    .stepper {
+      margin-top: 8px; display: flex; align-items: center; justify-content: space-between;
+      background: #080d18; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 8px; padding: 3px;
+    }
+    .stepper button { min-height: 32px; width: 32px; border-radius: 6px; background: #17233b; color: var(--gold-bright); font-size: 16px; font-weight: 800; }
+    .stepper span { font-size: 14px; font-weight: 800; }
+
+    .sticky-footer {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: rgba(10, 16, 29, 0.97); border-top: 1.5px solid rgba(212, 175, 55, 0.55);
+      padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    /* Room Layout */
+    .room-header {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(180deg, #131e36 0%, #0b101e 100%);
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.55);
+      padding: 8px 10px;
+    }
+    .room-header-inner {
+      max-width: 1520px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .phase-pill {
+      background: #132038; border: 1px solid rgba(212, 175, 55, 0.65);
+      border-radius: 10px; padding: 5px 10px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 800; color: var(--gold-bright);
+    }
+
+    .room-body {
+      max-width: 1520px; width: 100%; margin: 0 auto;
+      padding: 10px 10px 92px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    @media (min-width: 1024px) {
+      .room-body { flex-direction: row; align-items: flex-start; padding: 14px 16px 88px; }
+      .room-sidebar { width: 330px; flex-shrink: 0; }
+      .room-grid-wrap { flex: 1; min-width: 0; }
+    }
+
+    .cam-box {
+      position: relative; width: 100%; aspect-ratio: 16/10;
+      background: #050811; border-radius: 10px; overflow: hidden;
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cam-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mirror { transform: scaleX(-1); }
+
+    .mic-meter-track {
+      position: absolute; left: 8px; top: 8px; bottom: 8px; width: 8px;
+      background: rgba(0,0,0,0.7); border-radius: 999px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 1px; z-index: 6;
+    }
+    .mic-meter-fill {
+      width: 100%; height: 6%; border-radius: 999px;
+      background: linear-gradient(0deg, #10b981, #f59e0b, #ef4444);
+      transition: height 0.08s linear;
+    }
+    .conn-badge {
+      position: absolute; bottom: 6px; right: 6px; z-index: 6;
+      background: rgba(0,0,0,0.75); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* Camera Grid */
+    .seats-grid { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 640px) { .seats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+    @media (min-width: 1200px) { .seats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 1480px) { .seats-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+    .seat-card {
+      background: var(--bg-card); border: 1.5px solid rgba(100, 116, 139, 0.45);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .seat-card.is-me { border: 2px solid var(--gold-bright); box-shadow: 0 0 14px rgba(245, 215, 127, 0.32); }
+    .seat-card.eliminated { opacity: 0.62; }
+
+    .seat-video-wrap {
+      position: relative; width: 100%; aspect-ratio: 16/11;
+      background: #060a14; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .seat-video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .seat-name-tag {
+      position: absolute; top: 6px; left: 6px; z-index: 5;
+      background: rgba(0, 0, 0, 0.74); color: #fff; font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px; max-width: 66%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .seat-host-btns {
+      position: absolute; top: 5px; right: 5px; z-index: 6;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .seat-mini-btn {
+      min-height: 22px; padding: 2px 6px; border-radius: 5px;
+      font-size: 10px; font-weight: 700; background: rgba(0, 0, 0, 0.8);
+      color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+    .seat-mini-btn.warn { background: rgba(153, 27, 27, 0.92); color: #fecaca; border-color: #f87171; }
+    .seat-mini-btn.ok { background: rgba(6, 95, 70, 0.92); color: #a7f3d0; border-color: #34d399; }
+
+    .seat-role-bar {
+      padding: 6px 8px; background: #0a101d; border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px; display: flex; align-items: center; gap: 6px; min-height: 34px;
+    }
+    .avatar-circle {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.25);
+    }
+    .eliminated-overlay {
+      position: absolute; inset: 0; z-index: 8; background: rgba(0, 0, 0, 0.62);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .eliminated-badge {
+      background: rgba(153, 27, 27, 0.95); border: 1px solid #f87171;
+      color: #fee2e2; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    }
+
+    /* 3D Flip Secret Card */
+    .flip-card { width: 174px; height: 226px; perspective: 900px; cursor: pointer; margin: 0 auto 10px; }
+    .flip-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0; border-radius: 14px;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
+    }
+    .flip-front { background: linear-gradient(150deg, #1b2842 0%, #090f1d 100%); border: 2px solid var(--gold); }
+    .flip-back { transform: rotateY(180deg); background: linear-gradient(180deg, #faf4e6 0%, #e6d8b8 100%); border: 2px solid var(--gold); padding: 6px; }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box { width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto; padding: 18px; }
+    #toast-wrap {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 160; width: 92%; max-width: 420px;
+      display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    .toast-item {
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      border: 1.5px solid var(--gold); background: #111a2e; color: var(--gold-bright);
+    }
+    .toast-item.success { background: #064e3b; border-color: #34d399; color: #d1fae5; }
+    .toast-item.error { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+    .toast-item.warning { background: #78350f; border-color: #fbbf24; color: #fef3c7; }
+
+    .log-box {
+      height: 110px; overflow-y: auto; background: #060a14;
+      border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px;
+      padding: 8px; font-size: 11px; color: #cbd5e1;
+    }
+    .role-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #0d1629; border: 1px solid rgba(212,175,55,0.35);
+      border-radius: 8px; padding: 3px 7px; font-size: 11px; color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TIKTOK / ZALO / HTTP WARNING BANNER -->
+  <div id="inapp-banner" class="hidden">
+    <span id="inapp-banner-txt">⚠️ Đang mở trong TikTok/Zalo — Bấm dấu <strong>⋯</strong> góc trên phải chọn <strong>"Mở bằng Safari/Chrome"</strong> để bật Camera &amp; Mic!</span>
+    <button onclick="document.getElementById('inapp-banner').classList.add('hidden')">Đóng</button>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-wrap"></div>
+
+  <!-- ==================== SCREEN 1: WELCOME ==================== -->
+  <section id="screen-welcome" class="screen bg-welcome-default">
+    <div class="top-bar">
+      <div class="status-pill">
+        <span class="dot dot-amber srv-dot"></span>
+        <span class="truncate srv-txt">Đang kết nối (lang-ma-soi)...</span>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn-navy" style="padding:8px 12px;" onclick="toggleMusic()"><span class="music-ico">🔊</span></button>
+        <button class="btn-navy" style="padding:8px 12px;" onclick="openModal('modal-settings')">⚙️ Cài Đặt</button>
+      </div>
+    </div>
+
+    <div class="center-stage">
+      <div id="welcome-title-wrap" class="flex flex-col items-center text-center" style="margin-top:24px;">
+        <div class="wolf-crest">🐺</div>
+        <h1 class="font-title title-gold" style="font-size:clamp(46px, 12vw, 76px);font-weight:800;line-height:1.05;">MA SÓI</h1>
+        <p class="font-title" style="font-size:clamp(14px, 4vw, 20px);color:#f5d77f;letter-spacing:0.22em;margin-top:6px;">BÍ ẨN LÀNG MA SÓI</p>
+      </div>
+
+      <div class="flex flex-col items-center w-full" style="gap:14px;">
+        <button class="btn-start-big" onclick="goStart()">BẮT ĐẦU</button>
+        <p style="font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.55);padding:6px 14px;border-radius:999px;text-align:center;">
+          Tối ưu 4G/5G &amp; GitHub Pages • Tối đa 16 người + Quản trò
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: LOBBY ==================== -->
+  <section id="screen-lobby" class="screen bg-lobby-default hidden">
+    <div class="top-bar">
+      <button class="btn-navy" onclick="showScreen('welcome')">← Trang Chủ</button>
+      <div class="flex gap-2">
+        <button class="btn-navy" style="padding:8px 12px;" onclick="toggleMusic()"><span class="music-ico">🔊</span></button>
+        <button class="btn-navy" style="padding:8px 12px;" onclick="openModal('modal-settings')">⚙️ Cài Đặt</button>
+      </div>
+    </div>
+
+    <div class="center-stage">
+      <div id="lobby-title-wrap" class="text-center" style="margin-top:6px;">
+        <h2 class="font-title title-gold" style="font-size:clamp(30px, 8vw, 44px);font-weight:800;line-height:1.15;">BÍ ẨN<br/>LÀNG MA SÓI</h2>
+        <p style="font-size:12px;color:#9ca3af;margin-top:4px;">Tạo phòng làm Quản Trò hoặc nhập mã để tham gia</p>
+      </div>
+
+      <div class="gold-panel w-full" style="padding:20px 16px;display:flex;flex-direction:column;gap:12px;margin-top:auto;">
+        <!-- 1-Tap Quick Join Banner when opened via ?room=XXXX -->
+        <div id="quick-join-box" class="quick-join-banner hidden">
+          <div style="font-size:11px;color:#fde68a;font-weight:700;letter-spacing:0.1em;">⚡ LỜI MỜI VÀO PHÒNG NHANH</div>
+          <div class="font-title title-gold" style="font-size:28px;font-weight:800;">PHÒNG #<span id="qj-code">0000</span></div>
+          <button id="btn-qj-now" class="btn-gold w-full" style="margin-top:8px;" onclick="joinRoom('btn-qj-now')">⚡ VÀO PHÒNG NGAY</button>
+        </div>
+
+        <div>
+          <label style="font-size:11px;color:#f5d77f;font-weight:700;display:block;margin-bottom:4px;">TÊN HIỂN THỊ CỦA BẠN</label>
+          <input id="input-player-name" class="input-field" type="text" maxlength="20" placeholder="👤 Nhập tên của bạn..." oninput="saveNickname(this.value)" />
+        </div>
+
+        <button class="btn-gold w-full" style="min-height:48px;font-size:15px;" onclick="goHostSetup()">
+          👑 TẠO PHÒNG MỚI (CHỦ PHÒNG)
+        </button>
+
+        <div style="border-top:1px solid rgba(212,175,55,0.22);padding-top:10px;">
+          <label style="font-size:11px;color:#f5d77f;font-weight:700;display:block;margin-bottom:4px;">NHẬP MÃ PHÒNG</label>
+          <div class="flex gap-2">
+            <input id="input-room-code" class="input-field" type="text" maxlength="24" placeholder="🔑 VD: 5065" oninput="clearLobbyErr()" onkeydown="if(event.key==='Enter') joinRoom()" />
+            <button id="btn-join-room" class="btn-navy" style="white-space:nowrap;padding:10px 16px;" onclick="joinRoom()">VÀO PHÒNG</button>
+          </div>
+        </div>
+
+        <div id="lobby-err" class="error-box hidden"></div>
+        <button id="btn-rules-help" class="btn-navy hidden" style="font-size:12px;border-color:#f59e0b;color:#fde68a;" onclick="openModal('modal-rules')">
+          🛠️ Xem cách mở quyền Firestore Rules (Lỗi 403)
+        </button>
+
+        <button class="btn-navy w-full" style="font-size:12px;" onclick="openModal('modal-settings')">⚙️ CÀI ĐẶT ÂM THANH &amp; CAMERA</button>
+
+        <div class="flex items-center justify-center gap-2" style="font-size:11px;color:#9ca3af;padding-top:2px;">
+          <span class="dot dot-amber srv-dot"></span>
+          <span class="srv-txt">Đang kiểm tra máy chủ...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: HOST SETUP ==================== -->
+  <section id="screen-host-setup" class="screen bg-host-default hidden">
+    <div class="top-bar">
+      <button class="btn-navy" onclick="showScreen('lobby')">← Quay Lại</button>
+      <button class="btn-navy" onclick="openModal('modal-settings')">⚙️ Cài Đặt</button>
+    </div>
+
+    <div class="center-stage">
+      <div id="host-title-wrap" class="text-center">
+        <h2 class="font-title title-gold" style="font-size:clamp(30px, 8vw, 44px);font-weight:800;">CHỦ PHÒNG</h2>
+        <p class="font-title" style="font-size:13px;color:#f5d77f;letter-spacing:0.2em;">QUẢN TRÒ MA SÓI</p>
+      </div>
+
+      <div class="gold-panel w-full" style="padding:20px 16px;display:flex;flex-direction:column;gap:14px;margin-top:auto;">
+        <div class="flex gap-2">
+          <div style="flex:2;">
+            <label style="font-size:11px;color:#f5d77f;font-weight:700;display:block;margin-bottom:4px;">TÊN PHÒNG</label>
+            <input id="setup-room-name" class="input-field" type="text" maxlength="28" value="Bí Ẩn Làng Ma Sói" />
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:11px;color:#f5d77f;font-weight:700;display:block;margin-bottom:4px;">MÃ PHÒNG</label>
+            <button class="btn-navy w-full" style="min-height:44px;font-size:14px;" onclick="regenCode()" id="setup-code-txt">#5065</button>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <div style="font-size:14px;font-weight:800;color:#f5d77f;">SỐ LƯỢNG NGƯỜI CHƠI (1 – 16)</div>
+          <div style="font-size:12px;color:#9ca3af;">Không tính Quản trò</div>
+        </div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button class="btn-navy" style="width:52px;height:52px;font-size:24px;" onclick="changeMaxPlayers(-1)">−</button>
+          <div style="width:110px;height:66px;background:#070c17;border:2px solid var(--gold);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <span id="setup-count-val" style="font-size:32px;font-weight:800;color:#f5d77f;line-height:1;">10</span>
+            <span style="font-size:10px;color:#9ca3af;">NGƯỜI CHƠI</span>
+          </div>
+          <button class="btn-navy" style="width:52px;height:52px;font-size:24px;" onclick="changeMaxPlayers(1)">+</button>
+        </div>
+
+        <div class="flex justify-center gap-1 flex-wrap">
+          <button class="btn-navy" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="setMaxPlayers(2)">2 (Test)</button>
+          <button class="btn-navy" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="setMaxPlayers(6)">6</button>
+          <button class="btn-navy" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="setMaxPlayers(8)">8</button>
+          <button class="btn-navy" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="setMaxPlayers(10)">10</button>
+          <button class="btn-navy" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="setMaxPlayers(12)">12</button>
+          <button class="btn-navy" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="setMaxPlayers(16)">16</button>
+        </div>
+
+        <div class="flex gap-2">
+          <button class="btn-navy" style="flex:1;" onclick="showScreen('lobby')">QUAY LẠI</button>
+          <button class="btn-gold" style="flex:1.5;" onclick="openDeckScreen(false)">TIẾP TỤC CHỌN BỘ BÀI →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: DECK SELECTION ==================== -->
+  <section id="screen-deck" class="screen bg-deck-default hidden">
+    <div class="deck-header">
+      <div style="max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="flex items-center gap-2">
+          <button class="btn-navy" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="deckBack()">← Quay Lại</button>
+          <div>
+            <div class="font-title title-gold" style="font-size:18px;font-weight:800;">CHỌN BỘ BÀI MA SÓI</div>
+            <div style="font-size:11px;color:#fde68a;">Chọn đúng <strong id="deck-target-txt">10</strong> lá (không tính Quản trò)</div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn-gold" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="openModal('modal-custom-card')">➕ Thêm lá bài tùy chỉnh</button>
+          <button class="btn-navy" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="autoBalanceDeck()">✨ Gợi ý</button>
+          <button class="btn-navy" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="resetDeck()">Đặt lại</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="deck-container" class="deck-main"></div>
+
+    <div class="sticky-footer">
+      <div style="max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div class="flex items-center gap-2">
+          <span style="font-size:14px;font-weight:800;">Đã chọn: <span id="deck-sel-cnt" style="color:#f5d77f;">0</span> / <span id="deck-req-cnt">10</span></span>
+          <span id="deck-badge" style="font-size:11px;padding:3px 8px;border-radius:999px;background:#78350f;color:#fde68a;font-weight:700;">Cần thêm</span>
+        </div>
+        <button id="btn-confirm-deck" class="btn-gold" onclick="confirmDeckAndOpenRoom()">MỞ PHÒNG &amp; VÀO GAME →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 5 & 6: GAME ROOM ==================== -->
+  <section id="screen-room" class="screen hidden" style="background:var(--bg-navy);">
+    <header class="room-header">
+      <div class="room-header-inner">
+        <!-- Room Identity -->
+        <div class="flex items-center gap-2">
+          <div style="width:36px;height:36px;border-radius:10px;background:#16223b;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px;">🐺</div>
+          <div>
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="font-title" style="color:#f5d77f;font-weight:800;font-size:14px;">PHÒNG #<span id="rm-code">5065</span></span>
+              <span id="rm-name" style="font-size:12px;color:#e2e8f0;font-weight:600;">• Bí Ẩn Làng Ma Sói</span>
+              <button class="btn-navy" style="min-height:24px;padding:2px 7px;font-size:10px;" onclick="copyRoomCode()">📋 Sao chép mã</button>
+              <button class="btn-navy" style="min-height:24px;padding:2px 7px;font-size:10px;" onclick="copyInviteLink()">🔗 Link mời</button>
+            </div>
+            <div style="font-size:11px;color:#9ca3af;">
+              <span id="rm-role-who">CHỦ PHÒNG</span> • <strong id="rm-occ" style="color:#34d399;">1/11</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase & Timer -->
+        <div class="phase-pill">
+          <span id="rm-phase">CHỜ CHIA BÀI</span>
+          <span style="opacity:0.4;">•</span>
+          <span id="rm-timer" style="font-family:monospace;">01:30</span>
+          <span id="host-timer-btns" class="flex gap-1">
+            <button style="min-height:24px;padding:0 6px;background:#0a101d;border-radius:5px;font-size:11px;color:#f5d77f;" onclick="toggleTimer()" id="btn-tm-tog">▶</button>
+            <button style="min-height:24px;padding:0 6px;background:#0a101d;border-radius:5px;font-size:11px;color:#cbd5e1;" onclick="addTimer(30)">+30s</button>
+          </span>
+        </div>
+
+        <!-- Top Actions -->
+        <div class="flex items-center gap-1 flex-wrap">
+          <button id="btn-unlock-audio" class="btn-gold hidden" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="unlockAllAudio(true)">🔊 Bật tiếng phòng</button>
+          <button class="btn-navy" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="reconnectAllMedia()">🔄 Nối lại Cam/Mic</button>
+
+          <div id="host-top-actions" class="flex items-center gap-1 flex-wrap">
+            <button class="btn-gold" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="openShareModal()">📱 QR &amp; TikTok</button>
+            <button class="btn-navy" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="togglePreviewPlayer()">👁️ Xem góc Người chơi</button>
+            <button id="btn-top-all-mic" class="btn-navy" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="toggleAllMics()">🔇 Tắt Mic Phòng</button>
+            <button id="btn-top-all-cam" class="btn-navy" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="toggleAllCams()">📷 Tắt Cam Phòng</button>
+            <button class="btn-navy" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="openDeckScreen(true)">🃏 Cập Nhật Bài</button>
+            <button class="btn-danger" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="closeRoomHost()">🚪 Đóng Phòng</button>
+          </div>
+
+          <button id="btn-back-host" class="btn-gold hidden" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="togglePreviewPlayer()">👑 Về Chủ Phòng</button>
+          <button id="btn-player-leave-top" class="btn-danger hidden" style="min-height:34px;padding:5px 10px;font-size:11px;" onclick="leaveRoom()">Rời phòng</button>
+          <button class="btn-navy" style="min-height:34px;padding:5px 10px;font-size:13px;" onclick="toggleMusic()"><span class="music-ico">🔊</span></button>
+          <button class="btn-navy" style="min-height:34px;padding:5px 10px;font-size:13px;" onclick="openModal('modal-settings')">⚙️</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="room-body">
+      <!-- LEFT SIDEBAR -->
+      <aside class="room-sidebar flex flex-col gap-3">
+        <!-- HOST CAMERA BOX (Persistent separate video elements for Host Local vs Player Remote Host) -->
+        <div class="gold-panel" style="padding:12px;">
+          <div class="flex justify-between items-center" style="margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:800;color:#f5d77f;">👑 CAM CHỦ PHÒNG (QUẢN TRÒ)</span>
+            <span id="host-cam-label" style="font-size:11px;color:#cbd5e1;font-weight:600;">Quản Trò</span>
+          </div>
+
+          <div class="cam-box">
+            <!-- Host's own local preview (muted=true) -->
+            <video id="host-local-video" autoplay playsinline webkit-playsinline muted class="mirror hidden"></video>
+            <!-- Player's view of the Host's remote stream (muted=false) -->
+            <video id="player-host-video" autoplay playsinline webkit-playsinline class="hidden"></video>
+
+            <div id="host-cam-fb" class="text-center" style="padding:8px;">
+              <div style="font-size:32px;">👑</div>
+              <div id="host-cam-fb-txt" style="font-size:11px;color:#9ca3af;">Camera đang tắt</div>
+            </div>
+            <div class="mic-meter-track"><div id="host-mic-bar" class="mic-meter-fill"></div></div>
+            <div class="conn-badge" id="host-conn-badge"><span class="dot dot-amber" id="host-conn-dot"></span><span id="host-conn-txt">Đang nối...</span></div>
+          </div>
+
+          <!-- Host Self Media Controls -->
+          <div id="host-self-media" class="flex flex-col gap-2" style="margin-top:8px;">
+            <button id="btn-quick-media-host" class="btn-gold w-full" style="min-height:38px;font-size:12px;padding:6px;" onclick="enableCamAndMic(true)">📹 Bật Cam &amp; Mic</button>
+            <div class="flex gap-2">
+              <button id="btn-h-mic" class="btn-danger" style="flex:1;min-height:36px;font-size:12px;padding:6px;" onclick="toggleMyMic()">🔇 MIC: TẮT</button>
+              <button id="btn-h-cam" class="btn-danger" style="flex:1;min-height:36px;font-size:12px;padding:6px;" onclick="toggleMyCam()">📷 CAM: TẮT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOST SIDEBAR TOOLS -->
+        <div id="host-side-tools" class="flex flex-col gap-2">
+          <button class="btn-navy w-full" style="min-height:38px;font-size:12px;border-color:#818cf8;color:#c7d2fe;" onclick="fillBots()">🤖 Điền người chơi mẫu (Test nhanh)</button>
+
+          <!-- GM Notes -->
+          <div class="gold-panel" style="padding:10px;display:flex;flex-direction:column;gap:6px;">
+            <div class="flex justify-between items-center">
+              <span style="font-size:11px;font-weight:800;color:#f5d77f;">📖 SỔ TAY QUẢN TRÒ</span>
+              <button style="min-height:24px;font-size:10px;color:#9ca3af;" onclick="clearLogs()">Xóa log</button>
+            </div>
+            <div id="gm-logs" class="log-box"></div>
+            <div class="flex gap-1">
+              <input id="gm-note-in" class="input-field" style="min-height:36px;padding:6px 10px;font-size:12px;" placeholder="Ghi chú nhanh (VD: Sói cắn #04)..." onkeydown="if(event.key==='Enter') addGmNote()" />
+              <button class="btn-gold" style="min-height:36px;padding:0 12px;" onclick="addGmNote()">+</button>
+            </div>
+          </div>
+
+          <!-- Role Summary -->
+          <div class="gold-panel" style="padding:10px;">
+            <div class="flex justify-between items-center" style="margin-bottom:6px;">
+              <span style="font-size:11px;font-weight:800;color:#f5d77f;">🃏 QUẢN LÝ VAI TRÒ (<span id="role-sum-cnt">10</span> LÁ)</span>
+              <span id="role-sum-status" style="font-size:10px;color:#9ca3af;">Chưa xáo</span>
+            </div>
+            <div id="role-summary-list" class="flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+
+        <!-- PLAYER SECRET ROLE CARD -->
+        <div id="player-side-card" class="gold-panel hidden" style="padding:14px;text-align:center;">
+          <div style="font-size:11px;font-weight:800;color:#f5d77f;margin-bottom:8px;">🃏 LÁ BÀI CỦA BẠN (CHỈ BẠN THẤY)</div>
+          <div id="my-flip-card" class="flip-card" onclick="toggleHideCard()">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <div style="font-size:44px;margin-bottom:8px;">🐺</div>
+                <div class="font-title" style="color:#f5d77f;font-size:14px;font-weight:800;letter-spacing:0.15em;">MA SÓI</div>
+                <div id="my-card-hint" style="font-size:11px;color:#cbd5e1;margin-top:6px;">Chờ Quản trò chia bài...</div>
+              </div>
+              <div class="flip-face flip-back">
+                <div class="role-art w-full" style="flex:1;justify-content:center;">
+                  <span id="my-c-fac" class="faction-tag fac-villager">Phe Dân</span>
+                  <div id="my-c-ico" style="font-size:44px;margin:4px 0;">🔮</div>
+                  <p id="my-c-desc" style="font-size:10px;color:#e2e8f0;line-height:1.3;"></p>
+                </div>
+                <div id="my-c-name" class="role-name w-full">TIÊN TRI</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Vai trò: <strong id="my-role-txt" style="color:#f5d77f;">Chưa chia</strong></div>
+          <button id="btn-hide-card" class="btn-navy w-full" style="min-height:38px;font-size:12px;" onclick="toggleHideCard()">🙈 Ẩn / Úp lá bài</button>
+        </div>
+      </aside>
+
+      <!-- MAIN CAMERA GRID -->
+      <main class="room-grid-wrap flex flex-col gap-2">
+        <div class="flex justify-between items-center" style="padding:0 2px;">
+          <span style="font-size:12px;font-weight:800;color:#f5d77f;">LƯỚI CAMERA NGƯỜI CHƠI (<span id="grid-n-txt">10</span> GHẾ)</span>
+          <span style="font-size:11px;color:#9ca3af;">Tổng phòng: <strong id="grid-tot-txt" style="color:#fff;">11</strong> người (kèm Quản trò)</span>
+        </div>
+        <div id="seats-grid" class="seats-grid"></div>
+      </main>
+    </div>
+
+    <!-- STICKY BOTTOM ACTION BAR -->
+    <div class="sticky-footer">
+      <!-- HOST BOTTOM -->
+      <div id="host-bottom-bar" style="max-width:1520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:12px;color:#cbd5e1;" id="host-bottom-status">🟢 Sẵn sàng xáo bài cho phòng.</div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-shuffle-deal" class="btn-gold" style="min-width:134px;" onclick="handleShuffleAndDeal()">🔀 XÁO BÀI</button>
+          <button class="btn-navy" style="font-size:12px;padding:9px 12px;" onclick="setPhase('BỎ PHIẾU')">🗳️ Bỏ Phiếu</button>
+          <button class="btn-navy" style="font-size:12px;padding:9px 12px;" onclick="nextNight()">🌙 Tiếp Tục Đêm</button>
+          <button class="btn-navy" style="font-size:12px;padding:9px 12px;" onclick="setPhase('BAN NGÀY')">☀️ Ban Ngày</button>
+        </div>
+      </div>
+
+      <!-- PLAYER BOTTOM -->
+      <div id="player-bottom-bar" class="hidden" style="max-width:1520px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <button id="btn-quick-media-player" class="btn-gold" style="font-size:12px;padding:9px 12px;" onclick="enableCamAndMic(true)">📹 Bật Cam &amp; Mic</button>
+        <button id="btn-p-mic" class="btn-danger" style="font-size:12px;" onclick="toggleMyMic()">🔇 Mic: Tắt</button>
+        <button id="btn-p-cam" class="btn-danger" style="font-size:12px;" onclick="toggleMyCam()">📷 Cam: Tắt</button>
+        <button id="btn-p-hand" class="btn-navy" style="font-size:12px;" onclick="toggleHand()">✋ Giơ Tay</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: QR & TIKTOK SHARE ==================== -->
+  <div id="modal-share" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-share')">
+    <div class="gold-panel modal-box flex flex-col gap-3 text-center">
+      <div class="flex justify-between items-center" style="border-bottom:1px solid rgba(212,175,55,0.3);padding-bottom:8px;">
+        <span class="font-title" style="color:#f5d77f;font-size:17px;font-weight:800;">📱 MÃ QR &amp; CHIA SẺ TIKTOK</span>
+        <button style="min-height:32px;width:32px;background:#1e293b;border-radius:8px;" onclick="closeModal('modal-share')">✕</button>
+      </div>
+
+      <div>
+        <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;">Mã Phòng</div>
+        <div id="share-big-code" class="font-title title-gold" style="font-size:44px;font-weight:800;letter-spacing:0.12em;line-height:1.1;">5065</div>
+      </div>
+
+      <div style="background:#fff;padding:10px;border-radius:12px;width:210px;height:210px;margin:0 auto;display:flex;align-items:center;justify-content:center;border:3px solid var(--gold);">
+        <img id="share-qr-img" alt="Mã QR vào phòng" style="width:100%;height:100%;object-fit:contain;" onerror="this.style.display='none';document.getElementById('share-qr-fb').classList.remove('hidden');" />
+        <div id="share-qr-fb" class="hidden" style="color:#0a101d;font-weight:800;font-size:13px;">Hãy nhập mã phòng ở trên!</div>
+      </div>
+
+      <div style="background:#070c17;border:1px solid rgba(212,175,55,0.4);border-radius:10px;padding:8px 10px;font-size:12px;color:#93c5fd;word-break:break-all;" id="share-link-txt"></div>
+
+      <div class="flex gap-2">
+        <button class="btn-gold" style="flex:1;" onclick="copyInviteLink()">🔗 Sao Chép Link</button>
+        <button class="btn-navy" style="flex:1;" onclick="copyTikTokInvite()">🎵 Copy Mẫu TikTok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS ==================== -->
+  <div id="modal-settings" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-settings')">
+    <div class="gold-panel modal-box flex flex-col gap-3">
+      <div class="flex justify-between items-center" style="border-bottom:1px solid rgba(212,175,55,0.3);padding-bottom:8px;">
+        <span class="font-title" style="color:#f5d77f;font-size:17px;font-weight:800;">⚙️ CÀI ĐẶT ÂM THANH &amp; CAMERA</span>
+        <button style="min-height:32px;width:32px;background:#1e293b;border-radius:8px;" onclick="closeModal('modal-settings')">✕</button>
+      </div>
+
+      <div class="flex justify-between items-center" style="background:#080d18;padding:10px 12px;border-radius:10px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;">🎵 Nhạc Nền Ma Sói</div>
+          <div style="font-size:11px;color:#9ca3af;">Âm thanh huyền bí (WebAudio)</div>
+        </div>
+        <button id="btn-set-music" class="btn-success" style="min-height:34px;padding:4px 12px;font-size:12px;" onclick="toggleMusic()">ĐANG BẬT</button>
+      </div>
+
+      <div>
+        <div class="flex justify-between" style="font-size:12px;margin-bottom:4px;">
+          <span>Âm lượng nhạc nền</span>
+          <strong id="vol-txt" style="color:#f5d77f;">40%</strong>
+        </div>
+        <input type="range" min="0" max="100" value="40" class="w-full" oninput="setVolume(this.value)" />
+      </div>
+
+      <div style="background:#080d18;padding:10px;border-radius:10px;">
+        <div class="flex justify-between items-center" style="margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:700;color:#f5d77f;">📹 Kiểm Tra Camera &amp; Mic</span>
+          <button class="btn-gold" style="min-height:32px;padding:4px 10px;font-size:11px;" onclick="enableCamAndMic(true)">Bật / Thử lại</button>
+        </div>
+        <div class="cam-box" style="aspect-ratio:16/9;">
+          <video id="set-preview-vid" autoplay playsinline webkit-playsinline muted class="mirror hidden"></video>
+          <span id="set-preview-txt" style="font-size:11px;color:#9ca3af;">Bấm "Bật / Thử lại" để kiểm tra</span>
+        </div>
+      </div>
+
+      <div style="background:#080d18;padding:10px;border-radius:10px;">
+        <div class="flex justify-between items-center" style="margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:700;color:#f5d77f;">🖼️ Ảnh Nền Tùy Chỉnh</span>
+          <button style="min-height:26px;font-size:11px;color:#fca5a5;" onclick="resetBgs()">Mặc định</button>
+        </div>
+        <div class="flex gap-2">
+          <label class="btn-navy" style="flex:1;min-height:36px;font-size:11px;cursor:pointer;">🐺 Chào<input type="file" accept="image/*" class="hidden" onchange="uploadBg('welcome', event)" /></label>
+          <label class="btn-navy" style="flex:1;min-height:36px;font-size:11px;cursor:pointer;">🌲 Sảnh<input type="file" accept="image/*" class="hidden" onchange="uploadBg('lobby', event)" /></label>
+          <label class="btn-navy" style="flex:1;min-height:36px;font-size:11px;cursor:pointer;">👑 Chủ<input type="file" accept="image/*" class="hidden" onchange="uploadBg('host', event)" /></label>
+        </div>
+      </div>
+
+      <button class="btn-gold w-full" onclick="closeModal('modal-settings')">XONG</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CUSTOM ROLE ==================== -->
+  <div id="modal-custom-card" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-custom-card')">
+    <div class="gold-panel modal-box flex flex-col gap-3">
+      <div class="flex justify-between items-center" style="border-bottom:1px solid rgba(212,175,55,0.3);padding-bottom:8px;">
+        <span class="font-title" style="color:#f5d77f;font-size:17px;font-weight:800;">➕ THÊM LÁ BÀI TÙY CHỈNH</span>
+        <button style="min-height:32px;width:32px;background:#1e293b;border-radius:8px;" onclick="closeModal('modal-custom-card')">✕</button>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#f5d77f;font-weight:700;">TÊN LÁ BÀI *</label>
+        <input id="cc-name" class="input-field" maxlength="24" placeholder="VD: Sói Bóng Đêm..." />
+      </div>
+      <div>
+        <label style="font-size:11px;color:#f5d77f;font-weight:700;">PHE</label>
+        <select id="cc-fac" class="input-field">
+          <option value="villager">Phe Dân Làng</option>
+          <option value="wolf">Phe Ma Sói</option>
+          <option value="third">Phe Thứ 3</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#f5d77f;font-weight:700;">MÔ TẢ KỸ NĂNG</label>
+        <textarea id="cc-desc" class="input-field" rows="2" maxlength="120" placeholder="Nhập chức năng của vai trò..."></textarea>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#f5d77f;font-weight:700;">BIỂU TƯỢNG (EMOJI)</label>
+        <input id="cc-ico" class="input-field" value="🧛" maxlength="4" style="text-align:center;font-size:22px;" />
+      </div>
+      <div class="flex gap-2">
+        <button class="btn-navy" style="flex:1;" onclick="closeModal('modal-custom-card')">HỦY</button>
+        <button class="btn-gold" style="flex:1;" onclick="saveCustomRole()">LƯU LÁ BÀI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FIRESTORE RULES HELP ==================== -->
+  <div id="modal-rules" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-rules')">
+    <div class="gold-panel modal-box flex flex-col gap-3">
+      <div class="flex justify-between items-center">
+        <span class="font-title" style="color:#f5d77f;font-size:16px;font-weight:800;">🛠️ MỞ QUYỀN FIRESTORE RULES</span>
+        <button style="min-height:32px;width:32px;background:#1e293b;border-radius:8px;" onclick="closeModal('modal-rules')">✕</button>
+      </div>
+      <p style="font-size:12px;color:#cbd5e1;">Vào Firebase Console → <strong>lang-ma-soi</strong> → <strong>Firestore Database</strong> → tab <strong>Rules</strong> → dán mã sau rồi bấm <strong>Publish</strong>:</p>
+      <pre id="rules-code" style="background:#050811;border:1px solid var(--gold);border-radius:10px;padding:10px;font-size:11px;color:#6ee7b7;overflow-x:auto;">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+      <div class="flex gap-2">
+        <button class="btn-navy" style="flex:1;" onclick="copyText(document.getElementById('rules-code').textContent, 'Đã sao chép Rules!')">📋 Sao Chép</button>
+        <button class="btn-gold" style="flex:1;" onclick="closeModal('modal-rules')">ĐÃ HIỂU</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. FIRESTORE REST API (ZERO SDK — INSTANT LOAD ON 4G/5G & GITHUB PAGES)
+    ========================================================================= */
+    const PROJECT_ID = "lang-ma-soi";
+    const API_KEY = "AIzaSyASMdTGa7LXiC0fWj76AHnJR8CfFOfeUHg";
+    const FS_ROOMS = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/rooms`;
+
+    const CLIENT_ID = (() => {
+      let id = sessionStorage.getItem('wolf_client_id');
+      if (!id) { id = 'c_' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('wolf_client_id', id); }
+      return id;
+    })();
+
+    async function fsFetch(url, opts = {}, timeoutMs = 8000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, {
+          ...opts,
+          headers: Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}),
+          cache: 'no-store',
+          signal: ctrl.signal
+        });
+      } finally { clearTimeout(t); }
+    }
+
+    function toFsVal(v) {
+      if (v === null || v === undefined) return { nullValue: null };
+      if (typeof v === 'boolean') return { booleanValue: v };
+      if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+      if (typeof v === 'string') return { stringValue: v };
+      if (Array.isArray(v)) return { arrayValue: { values: v.map(toFsVal) } };
+      if (typeof v === 'object') return { mapValue: { fields: toFsFields(v) } };
+      return { stringValue: String(v) };
+    }
+    function toFsFields(obj) {
+      const f = {};
+      for (const [k, v] of Object.entries(obj || {})) { if (v !== undefined) f[k] = toFsVal(v); }
+      return f;
+    }
+    function fromFsVal(v) {
+      if (!v || typeof v !== 'object') return null;
+      if ('nullValue' in v) return null;
+      if ('booleanValue' in v) return v.booleanValue;
+      if ('integerValue' in v) return Number(v.integerValue);
+      if ('doubleValue' in v) return Number(v.doubleValue);
+      if ('stringValue' in v) return v.stringValue;
+      if ('arrayValue' in v) return Array.isArray(v.arrayValue.values) ? v.arrayValue.values.map(fromFsVal) : [];
+      if ('mapValue' in v) return fromFsFields(v.mapValue.fields || {});
+      return null;
+    }
+    function fromFsFields(fields) {
+      const o = {};
+      for (const [k, v] of Object.entries(fields || {})) o[k] = fromFsVal(v);
+      return o;
+    }
+
+    function setSrvStatus(dotCls, txt, showRules = false) {
+      document.querySelectorAll('.srv-dot').forEach(e => e.className = 'dot srv-dot ' + dotCls);
+      document.querySelectorAll('.srv-txt').forEach(e => e.textContent = txt);
+      const rb = document.getElementById('btn-rules-help');
+      if (rb) rb.classList.toggle('hidden', !showRules);
+    }
+
+    async function checkServer() {
+      try {
+        const res = await fsFetch(`${FS_ROOMS}?pageSize=1&key=${API_KEY}`, { method: 'GET' }, 6000);
+        if (res.ok) setSrvStatus('dot-green', 'Đã kết nối máy chủ trực tuyến', false);
+        else if (res.status === 403) setSrvStatus('dot-red', 'Lỗi 403: Firestore đang khóa Rules', true);
+        else setSrvStatus('dot-amber', `Máy chủ HTTP ${res.status}`, false);
+      } catch (e) {
+        setSrvStatus('dot-red', 'Chưa kết nối được mạng', false);
+      }
+    }
+
+    /* =========================================================================
+       2. 27 WEREWOLF ROLES (4 CATEGORIES + CUSTOM)
+    ========================================================================= */
+    const BUILTIN_ROLES = [
+      // Cốt lõi
+      { id: 'ma_soi', name: 'Ma Sói', faction: 'wolf', cat: 1, icon: '🐺', desc: 'Mỗi đêm thức dậy cùng bầy sói cắn 1 người chơi.' },
+      { id: 'dan_lang', name: 'Dân Làng', faction: 'villager', cat: 1, icon: '🧑‍🌾', desc: 'Dùng suy luận ban ngày để tìm ra Ma Sói.' },
+      { id: 'tien_tri', name: 'Tiên Tri', faction: 'villager', cat: 1, icon: '🔮', desc: 'Mỗi đêm soi 1 người biết là Sói hay Dân.' },
+      { id: 'phu_thuy', name: 'Phù Thủy', faction: 'villager', cat: 1, icon: '🧙‍♀️', desc: 'Có 1 bình cứu và 1 bình độc dùng cả ván.' },
+      { id: 'bao_ve', name: 'Bảo Vệ', faction: 'villager', cat: 1, icon: '🛡️', desc: 'Mỗi đêm bảo vệ 1 người khỏi bị Sói cắn.' },
+      { id: 'tho_san', name: 'Thợ Săn', faction: 'villager', cat: 1, icon: '🏹', desc: 'Khi chết được kéo theo 1 người chơi khác.' },
+      { id: 'than_tinh_yeu', name: 'Thần Tình Yêu', faction: 'villager', cat: 1, icon: '💘', desc: 'Đêm đầu ghép đôi 2 người yêu nhau.' },
+      // Phe Sói
+      { id: 'soi_trang', name: 'Sói Trắng', faction: 'third', cat: 2, icon: '🤍', desc: 'Cứ 2 đêm được giết 1 Ma Sói khác để thắng riêng.' },
+      { id: 'soi_dau_dan', name: 'Sói Đầu Đàn', faction: 'wolf', cat: 2, icon: '👑', desc: 'Lãnh đạo bầy Sói, tăng sức mạnh cắn.' },
+      { id: 'soi_nguyen', name: 'Sói Nguyền', faction: 'wolf', cat: 2, icon: '🩸', desc: 'Một lần biến nạn nhân bị cắn thành Ma Sói.' },
+      { id: 'soi_con', name: 'Sói Con', faction: 'wolf', cat: 2, icon: '🐾', desc: 'Khi chết, đêm sau bầy Sói được cắn 2 người.' },
+      { id: 'ban_soi', name: 'Bán Sói', faction: 'wolf', cat: 2, icon: '🌗', desc: 'Bị Ma Sói cắn sẽ hóa thành Ma Sói.' },
+      { id: 'phap_su_soi', name: 'Pháp Sư Sói', faction: 'wolf', cat: 2, icon: '👁️', desc: 'Mỗi đêm soi 1 người tìm vai trò chức năng.' },
+      // Phe Dân
+      { id: 'gia_lang', name: 'Già Làng', faction: 'villager', cat: 3, icon: '👴', desc: 'Có 2 mạng trước Sói; bị Dân treo cổ làng mất kỹ năng.' },
+      { id: 'phap_su_cam', name: 'Pháp Sư Câm', faction: 'villager', cat: 3, icon: '🤐', desc: 'Mỗi đêm khóa miệng 1 người không được nói ban ngày.' },
+      { id: 'hai_chi_em', name: 'Hai Chị Em', faction: 'villager', cat: 3, icon: '👯', desc: 'Đêm đầu nhận mặt nhau để tin tưởng.' },
+      { id: 'ba_anh_em', name: 'Ba Anh Em', faction: 'villager', cat: 3, icon: '👨‍👦‍👦', desc: 'Đêm đầu nhận mặt nhau để hỗ trợ suy luận.' },
+      { id: 'gau', name: 'Gấu', faction: 'villager', cat: 3, icon: '🐻', desc: 'Gầm lên vào sáng hôm sau nếu ngồi cạnh Ma Sói.' },
+      { id: 'cao', name: 'Cáo', faction: 'villager', cat: 3, icon: '🦊', desc: 'Soi nhóm 3 người liên tiếp xem có Sói hay không.' },
+      { id: 'hiep_si_ri_set', name: 'Hiệp Sĩ Rỉ Sét', faction: 'villager', cat: 3, icon: '⚔️', desc: 'Bị Sói cắn sẽ đầu độc Sói ngồi gần nhất.' },
+      { id: 'thay_dong', name: 'Thầy Đồng', faction: 'villager', cat: 3, icon: '🪶', desc: 'Nói chuyện với người đã chết vào ban đêm.' },
+      { id: 'tham_phan', name: 'Thẩm Phán', faction: 'villager', cat: 3, icon: '⚖️', desc: 'Một lần quyết định mở thêm phiên bỏ phiếu thứ 2.' },
+      // Phe Thứ 3
+      { id: 'thien_than', name: 'Thiên Thần', faction: 'third', cat: 4, icon: '👼', desc: 'Thắng ngay nếu chết ở ngày hoặc đêm đầu tiên.' },
+      { id: 'chan_doi', name: 'Chán Đời', faction: 'third', cat: 4, icon: '😔', desc: 'Thắng khi bị cả làng bỏ phiếu treo cổ.' },
+      { id: 'ke_thoi_sao', name: 'Kẻ Thổi Sáo', faction: 'third', cat: 4, icon: '🎵', desc: 'Thôi miên 2 người mỗi đêm để thắng riêng.' },
+      { id: 'cau_be_hoang_da', name: 'Cậu Bé Hoang Dã', faction: 'third', cat: 4, icon: '🧒', desc: 'Chọn 1 thần tượng; người đó chết sẽ hóa Sói.' },
+      { id: 'ke_trom', name: 'Kẻ Trộm', faction: 'third', cat: 4, icon: '🗡️', desc: 'Đêm đầu chọn 1 trong 2 lá bài dư.' }
+    ];
+    const CAT_HEADERS = [
+      { cat: 1, title: 'CỐT LÕI' },
+      { cat: 2, title: 'PHE SÓI' },
+      { cat: 3, title: 'PHE DÂN' },
+      { cat: 4, title: 'PHE THỨ 3' },
+      { cat: 5, title: 'LÁ BÀI TÙY CHỈNH' }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+    ========================================================================= */
+    const S = {
+      screen: 'welcome',
+      playerName: localStorage.getItem('wolf_nick') || '',
+      isHost: false,
+      previewPlayer: false,
+      roomCode: null,
+      roomName: 'Bí Ẩn Làng Ma Sói',
+      status: 'open',
+      hostName: 'Quản Trò',
+      hostPeerId: null,
+      maxPlayers: 10,
+      deck: {},
+      customRoles: [],
+      players: [],
+      mySeat: 0,
+      dealt: false,
+      phase: 'CHỜ CHIA BÀI',
+      nightNum: 1,
+      timer: 90,
+      timerOn: false,
+      logs: [],
+      hideCard: false,
+      editFromRoom: false,
+      allMuted: false,
+      allCamOff: false,
+      // Media & Unified WebRTC Mesh
+      localStream: null,
+      dummyStream: null,
+      micOn: false,
+      camOn: false,
+      peer: null,
+      myPeerId: null,
+      calls: new Map(),           // peerId -> MediaConnection
+      remoteStreams: new Map(),   // peerId -> MediaStream
+      callAttempts: new Map(),    // peerId -> timestamp of last call attempt
+      peerScriptLoading: false,
+      renderedSeatCount: 0,       // Non-destructive DOM tracker
+      // Audio
+      musicOn: true, vol: 0.40
+    };
+
+    let pollTimer = null, isPolling = false, meterInt = null;
+
+    /* =========================================================================
+       4. UNIFIED PEERJS MESH + DUMMY STREAM + LIVE TRACK HOT-SWAP
+       Fixes Host <-> Player Camera & Mic completely!
+    ========================================================================= */
+    const ICE_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        {
+          urls: 'turn:openrelay.metered.ca:80',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        },
+        {
+          urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
+      ]
+    };
+
+    function loadPeerJSLazy(cb) {
+      if (typeof Peer !== 'undefined') { cb(); return; }
+      if (S.peerScriptLoading) { setTimeout(() => loadPeerJSLazy(cb), 250); return; }
+      S.peerScriptLoading = true;
+      const sc = document.createElement('script');
+      sc.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+      sc.async = true;
+      sc.onload = () => { S.peerScriptLoading = false; cb(); };
+      sc.onerror = () => { S.peerScriptLoading = false; toast('Không tải được thư viện Video/Mic (PeerJS).', 'error'); };
+      document.head.appendChild(sc);
+    }
+
+    /**
+     * Creates a silent 1x1 canvas video + silent AudioContext audio track
+     * so PeerJS ALWAYS establishes a bidirectional media channel even when Cam/Mic is OFF.
+     */
+    function createDummyStream() {
+      const stream = new MediaStream();
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 2; canvas.height = 2;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(0, 0, 2, 2);
+        const vTrack = canvas.captureStream(1).getVideoTracks()[0];
+        if (vTrack) { vTrack._isDummy = true; stream.addTrack(vTrack); }
+      } catch (e) {}
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ac = new AC();
+        const dst = ac.createMediaStreamDestination();
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        g.gain.value = 0.00001; // Virtually silent
+        osc.connect(g); g.connect(dst); osc.start();
+        const aTrack = dst.stream.getAudioTracks()[0];
+        if (aTrack) { aTrack._isDummy = true; stream.addTrack(aTrack); }
+      } catch (e) {}
+      return stream;
+    }
+
+    function getOrCreateMediaStreamForPeer() {
+      if (S.localStream && S.localStream.getTracks().some(t => t.readyState === 'live')) {
+        // Ensure both audio and video tracks exist for clean replaceTrack later
+        if (!S.dummyStream) S.dummyStream = createDummyStream();
+        if (S.localStream.getVideoTracks().length === 0 && S.dummyStream.getVideoTracks()[0]) {
+          S.localStream.addTrack(S.dummyStream.getVideoTracks()[0]);
+        }
+        if (S.localStream.getAudioTracks().length === 0 && S.dummyStream.getAudioTracks()[0]) {
+          S.localStream.addTrack(S.dummyStream.getAudioTracks()[0]);
+        }
+        return S.localStream;
+      }
+      if (!S.dummyStream) S.dummyStream = createDummyStream();
+      return S.dummyStream;
+    }
+
+    function initPeer() {
+      loadPeerJSLazy(() => {
+        if (typeof Peer === 'undefined') return;
+        if (S.peer && !S.peer.destroyed) {
+          if (S.peer.disconnected) { try { S.peer.reconnect(); } catch (e) {} }
+          return;
+        }
+        try {
+          const p = new Peer(undefined, { config: ICE_CONFIG, debug: 0 });
+          S.peer = p;
+
+          p.on('open', async (id) => {
+            S.myPeerId = id;
+            if (S.isHost) {
+              S.hostPeerId = id;
+              await patchHostPeerId(id);
+            } else if (S.players[S.mySeat]) {
+              S.players[S.mySeat].peerId = id;
+              await patchPlayersOnly();
+            }
+            syncPeerConnections();
+            attachAllMediaStreams();
+          });
+
+          p.on('call', (call) => {
+            try {
+              const streamToSend = getOrCreateMediaStreamForPeer();
+              call.answer(streamToSend);
+              registerMediaConnection(call);
+            } catch (e) {}
+          });
+
+          p.on('disconnected', () => {
+            if (S.roomCode && S.peer && !S.peer.destroyed) {
+              setTimeout(() => { try { S.peer.reconnect(); } catch (e) {} }, 1500);
+            }
+          });
+
+          p.on('error', () => {
+            // Silent recovery on next poll/reconnect
+          });
+        } catch (e) {}
+      });
+    }
+
+    function registerMediaConnection(call) {
+      const pid = call.peer;
+      const existing = S.calls.get(pid);
+      if (existing && existing !== call) {
+        try { existing.close(); } catch (e) {}
+      }
+      S.calls.set(pid, call);
+
+      call.on('stream', (remoteStream) => {
+        S.remoteStreams.set(pid, remoteStream);
+        attachAllMediaStreams();
+      });
+
+      call.on('close', () => {
+        if (S.calls.get(pid) === call) {
+          S.calls.delete(pid);
+          S.remoteStreams.delete(pid);
+          attachAllMediaStreams();
+        }
+      });
+
+      call.on('error', () => {
+        if (S.calls.get(pid) === call) {
+          S.calls.delete(pid);
+        }
+      });
+    }
+
+    /**
+     * UNIFIED TARGET PEER LIST: Includes BOTH Host AND all seated Players.
+     */
+    function getAllTargetPeers() {
+      const targets = [];
+      if (S.hostPeerId && S.hostPeerId !== S.myPeerId) {
+        targets.push({ key: 'HOST', peerId: S.hostPeerId });
+      }
+      S.players.forEach((p, idx) => {
+        if (p && p.peerId && p.peerId !== S.myPeerId && !p.isBot) {
+          targets.push({ key: 'SEAT_' + idx, seat: idx, peerId: p.peerId });
+        }
+      });
+      return targets;
+    }
+
+    /**
+     * Both Host and Players run this exact same mesh sync.
+     * Deterministic tie-breaker: smaller peerId calls immediately;
+     * larger peerId also calls as fallback after 4s if no stream arrived yet.
+     */
+    function syncPeerConnections(forceAll = false) {
+      if (!S.peer || !S.myPeerId || S.peer.destroyed) return;
+      const targets = getAllTargetPeers();
+      const now = Date.now();
+      const streamToSend = getOrCreateMediaStreamForPeer();
+
+      targets.forEach(t => {
+        const pid = t.peerId;
+        const hasLiveStream = S.remoteStreams.has(pid) &&
+          S.remoteStreams.get(pid).getTracks().some(tr => tr.readyState === 'live');
+        if (hasLiveStream && !forceAll) return;
+
+        const lastAttempt = S.callAttempts.get(pid) || 0;
+        const shouldInitiate = S.myPeerId < pid;
+        const fallbackReady = !shouldInitiate && (now - lastAttempt > 4000);
+
+        if (forceAll || (shouldInitiate && now - lastAttempt > 3500) || fallbackReady) {
+          S.callAttempts.set(pid, now);
+          try {
+            const call = S.peer.call(pid, streamToSend);
+            if (call) registerMediaConnection(call);
+          } catch (e) {}
+        }
+      });
+    }
+
+    /**
+     * Hot-swaps new real audio/video tracks into all active PeerConnections
+     * using RTCRtpSender.replaceTrack, and re-calls any peer without a live connection.
+     */
+    async function broadcastUpdatedLocalTracks() {
+      const stream = getOrCreateMediaStreamForPeer();
+      const newVideoTrack = stream.getVideoTracks()[0] || null;
+      const newAudioTrack = stream.getAudioTracks()[0] || null;
+
+      for (const [pid, call] of S.calls.entries()) {
+        const pc = call.peerConnection;
+        if (!pc) continue;
+        try {
+          const senders = pc.getSenders();
+          for (const sender of senders) {
+            if (sender.track && sender.track.kind === 'video' && newVideoTrack) {
+              await sender.replaceTrack(newVideoTrack);
+            } else if (sender.track && sender.track.kind === 'audio' && newAudioTrack) {
+              await sender.replaceTrack(newAudioTrack);
+            }
+          }
+        } catch (e) {
+          // If replaceTrack fails, re-call this peer cleanly
+          try {
+            const newCall = S.peer.call(pid, stream);
+            if (newCall) registerMediaConnection(newCall);
+          } catch (err) {}
+        }
+      }
+      // Also ensure any unconnected peers get called immediately
+      syncPeerConnections(false);
+    }
+
+    function reconnectAllMedia() {
+      S.calls.forEach(c => { try { c.close(); } catch (e) {} });
+      S.calls.clear();
+      S.remoteStreams.clear();
+      S.callAttempts.clear();
+      if (!S.peer || S.peer.destroyed) initPeer();
+      else syncPeerConnections(true);
+      attachAllMediaStreams();
+      toast('🔄 Đang kết nối lại Camera & Micro với cả phòng...', 'info');
+    }
+
+    /* =========================================================================
+       5. LOCAL CAMERA / MIC ACQUISITION & AUTOPLAY UNLOCK
+    ========================================================================= */
+    function checkSecureMedia() {
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('⚠️ Trình duyệt chặn Cam/Mic (chưa dùng https:// hoặc mở trong TikTok/Zalo). Hãy mở bằng Safari/Chrome!', 'error');
+        document.getElementById('inapp-banner').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    }
+
+    function explainMediaError(err) {
+      const n = (err && err.name) || '';
+      if (n === 'NotAllowedError' || n === 'PermissionDeniedError') return '❌ Bạn đã từ chối quyền Camera/Mic. Hãy bấm biểu tượng 🔒 trên thanh địa chỉ → Cho phép Camera & Micro!';
+      if (n === 'NotFoundError') return '❌ Không tìm thấy Camera hoặc Micro trên thiết bị này.';
+      if (n === 'NotReadableError') return '❌ Camera/Mic đang bị ứng dụng khác sử dụng. Hãy tắt app đó rồi thử lại!';
+      return '❌ Không thể bật Cam/Mic: ' + (err && err.message ? err.message : 'Lỗi không xác định');
+    }
+
+    async function enableCamAndMic(showFeedback = true) {
+      if (!checkSecureMedia()) return;
+      try {
+        let st = null, audioOnly = false;
+        try {
+          st = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } },
+            audio: { echoCancellation: true, noiseSuppression: true }
+          });
+        } catch (e1) {
+          try { st = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); }
+          catch (e2) { st = await navigator.mediaDevices.getUserMedia({ audio: true }); audioOnly = true; }
+        }
+
+        if (S.localStream) S.localStream.getTracks().forEach(t => { if (!t._isDummy) t.stop(); });
+        S.localStream = st;
+        S.micOn = st.getAudioTracks().length > 0;
+        S.camOn = st.getVideoTracks().length > 0;
+        st.getAudioTracks().forEach(t => t.enabled = S.micOn);
+        st.getVideoTracks().forEach(t => t.enabled = S.camOn);
+
+        startAudioMeter(st);
+        updateMediaBtns();
+        attachAllMediaStreams();
+        await broadcastUpdatedLocalTracks();
+
+        if (showFeedback) {
+          toast(audioOnly ? '⚠️ Không mở được Camera, đã bật Micro!' : '✅ Đã bật Camera & Micro thành công!', audioOnly ? 'warning' : 'success');
+        }
+      } catch (err) {
+        S.micOn = false; S.camOn = false;
+        updateMediaBtns();
+        if (showFeedback) toast(explainMediaError(err), 'error');
+      }
+    }
+
+    async function toggleMyMic() {
+      const hasRealAudio = S.localStream && S.localStream.getAudioTracks().some(t => !t._isDummy && t.readyState === 'live');
+      if (hasRealAudio) {
+        S.micOn = !S.micOn;
+        S.localStream.getAudioTracks().forEach(t => { if (!t._isDummy) t.enabled = S.micOn; });
+        updateMediaBtns();
+        return;
+      }
+      if (!checkSecureMedia()) return;
+      try {
+        const aSt = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        if (!S.localStream) S.localStream = new MediaStream();
+        S.localStream.getAudioTracks().forEach(t => { if (!t._isDummy) t.stop(); S.localStream.removeTrack(t); });
+        aSt.getAudioTracks().forEach(t => S.localStream.addTrack(t));
+        S.micOn = true;
+        startAudioMeter(S.localStream);
+        updateMediaBtns();
+        await broadcastUpdatedLocalTracks();
+        toast('🎙️ Đã bật Micro!', 'success');
+      } catch (err) { toast(explainMediaError(err), 'error'); }
+    }
+
+    async function toggleMyCam() {
+      const hasRealVideo = S.localStream && S.localStream.getVideoTracks().some(t => !t._isDummy && t.readyState === 'live');
+      if (hasRealVideo) {
+        S.camOn = !S.camOn;
+        S.localStream.getVideoTracks().forEach(t => { if (!t._isDummy) t.enabled = S.camOn; });
+        updateMediaBtns();
+        attachAllMediaStreams();
+        return;
+      }
+      if (!checkSecureMedia()) return;
+      try {
+        let vSt = null;
+        try { vSt = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } } }); }
+        catch (e) { vSt = await navigator.mediaDevices.getUserMedia({ video: true }); }
+        if (!S.localStream) S.localStream = new MediaStream();
+        S.localStream.getVideoTracks().forEach(t => { if (!t._isDummy) t.stop(); S.localStream.removeTrack(t); });
+        vSt.getVideoTracks().forEach(t => S.localStream.addTrack(t));
+        S.camOn = true;
+        updateMediaBtns();
+        attachAllMediaStreams();
+        await broadcastUpdatedLocalTracks();
+        toast('📹 Đã bật Camera!', 'success');
+      } catch (err) { toast(explainMediaError(err), 'error'); }
+    }
+
+    function startAudioMeter(st) {
+      if (meterInt) clearInterval(meterInt);
+      try {
+        const realAudio = st.getAudioTracks().filter(t => !t._isDummy);
+        if (!realAudio.length) return;
+        const c = new (window.AudioContext || window.webkitAudioContext)();
+        const an = c.createAnalyser(); an.fftSize = 128;
+        c.createMediaStreamSource(new MediaStream(realAudio)).connect(an);
+        const arr = new Uint8Array(an.frequencyBinCount);
+        meterInt = setInterval(() => {
+          const bar = document.getElementById('host-mic-bar');
+          if (!bar) return;
+          if (!S.micOn) { bar.style.height = '4%'; return; }
+          an.getByteFrequencyData(arr);
+          const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          bar.style.height = Math.min(100, Math.max(8, Math.round(avg * 1.5))) + '%';
+        }, 100);
+      } catch (e) {}
+    }
+
+    function safePlayVideo(vid, shouldMute) {
+      if (!vid) return;
+      vid.muted = shouldMute;
+      vid.playsInline = true;
+      vid.setAttribute('webkit-playsinline', 'true');
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Browser blocked autoplay with audio -> show Unlock Audio button
+          if (!shouldMute) {
+            const btn = document.getElementById('btn-unlock-audio');
+            if (btn) btn.classList.remove('hidden');
+          }
+        });
+      }
+    }
+
+    function unlockAllAudio(showToast = false) {
+      document.querySelectorAll('video').forEach(v => {
+        if (v.srcObject && v.id !== 'host-local-video' && v.id !== 'set-preview-vid' && v.id !== 'sv-' + S.mySeat) {
+          v.muted = false;
+          v.play().catch(() => {});
+        }
+      });
+      const btn = document.getElementById('btn-unlock-audio');
+      if (btn) btn.classList.add('hidden');
+      if (showToast) toast('🔊 Đã bật tiếng cho tất cả mọi người trong phòng!', 'success');
+    }
+
+    function streamHasRealVideo(st) {
+      if (!st) return false;
+      const vt = st.getVideoTracks();
+      return vt.length > 0 && vt.some(t => t.readyState === 'live' && !t._isDummy && t.enabled);
+    }
+
+    /**
+     * Attaches all Local & Remote MediaStreams cleanly without recreating DOM elements.
+     */
+    function attachAllMediaStreams() {
+      const hostView = S.isHost && !S.previewPlayer;
+      const hasLocalCam = S.localStream && S.camOn && streamHasRealVideo(S.localStream);
+
+      // 1. Settings preview
+      const spv = document.getElementById('set-preview-vid'), spt = document.getElementById('set-preview-txt');
+      if (spv && spt) {
+        if (hasLocalCam) {
+          if (spv.srcObject !== S.localStream) spv.srcObject = S.localStream;
+          spv.classList.remove('hidden'); spt.classList.add('hidden');
+          safePlayVideo(spv, true);
+        } else { spv.classList.add('hidden'); spt.classList.remove('hidden'); }
+      }
+
+      // 2. HOST CAMERA BOX (Host Local vs Player's Remote view of Host)
+      const hLocal = document.getElementById('host-local-video');
+      const pHost = document.getElementById('player-host-video');
+      const hFb = document.getElementById('host-cam-fb');
+      const hFbTxt = document.getElementById('host-cam-fb-txt');
+      const hDot = document.getElementById('host-conn-dot');
+      const hTxt = document.getElementById('host-conn-txt');
+
+      if (hostView) {
+        if (pHost) pHost.classList.add('hidden');
+        if (hasLocalCam) {
+          if (hLocal.srcObject !== S.localStream) hLocal.srcObject = S.localStream;
+          hLocal.classList.remove('hidden'); hFb.classList.add('hidden');
+          safePlayVideo(hLocal, true);
+        } else {
+          hLocal.classList.add('hidden'); hFb.classList.remove('hidden');
+          hFbTxt.textContent = S.micOn ? 'Mic đang bật • Camera tắt' : 'Camera đang tắt';
+        }
+        if (hDot && hTxt) {
+          hDot.className = 'dot ' + (S.myPeerId ? 'dot-green' : 'dot-amber');
+          hTxt.textContent = S.myPeerId ? 'Sẵn sàng' : 'Đang nối...';
+        }
+      } else {
+        if (hLocal) hLocal.classList.add('hidden');
+        const hostStream = S.hostPeerId ? S.remoteStreams.get(S.hostPeerId) : null;
+        if (hostStream) {
+          if (pHost.srcObject !== hostStream) pHost.srcObject = hostStream;
+          pHost.classList.remove('hidden');
+          hFb.classList.add('hidden');
+          safePlayVideo(pHost, false); // UNMUTED so Player hears Host!
+          if (hDot && hTxt) { hDot.className = 'dot dot-green'; hTxt.textContent = 'Đã kết nối'; }
+        } else {
+          pHost.classList.add('hidden');
+          hFb.classList.remove('hidden');
+          hFbTxt.textContent = S.hostPeerId ? 'Đang kết nối tới Chủ phòng...' : 'Chủ phòng chưa mở Cam/Mic';
+          if (hDot && hTxt) { hDot.className = 'dot dot-amber'; hTxt.textContent = 'Đang nối...'; }
+        }
+      }
+
+      // 3. PLAYER SEATS (#01..#N)
+      for (let i = 0; i < S.maxPlayers; i++) {
+        const p = S.players[i];
+        const vid = document.getElementById('sv-' + i);
+        const fb = document.getElementById('sf-' + i);
+        const cDot = document.getElementById('sdot-' + i);
+        if (!vid || !fb) continue;
+
+        const isMe = !hostView && i === S.mySeat;
+        if (isMe) {
+          if (hasLocalCam && !(p && p.camOffByHost)) {
+            if (vid.srcObject !== S.localStream) vid.srcObject = S.localStream;
+            vid.classList.remove('hidden'); fb.classList.add('hidden');
+            safePlayVideo(vid, true); // Own video muted
+          } else {
+            vid.classList.add('hidden'); fb.classList.remove('hidden');
+          }
+          if (cDot) cDot.className = 'dot ' + (S.myPeerId ? 'dot-green' : 'dot-amber');
+        } else if (p && p.peerId && S.remoteStreams.has(p.peerId) && !p.camOffByHost) {
+          const rSt = S.remoteStreams.get(p.peerId);
+          if (vid.srcObject !== rSt) vid.srcObject = rSt;
+          vid.classList.remove('hidden'); fb.classList.add('hidden');
+          safePlayVideo(vid, false); // UNMUTED so Host & other Players hear this player!
+          if (cDot) cDot.className = 'dot dot-green';
+        } else {
+          vid.classList.add('hidden'); fb.classList.remove('hidden');
+          if (cDot) cDot.className = 'dot ' + (p && p.name ? 'dot-amber' : 'dot-red');
+        }
+      }
+    }
+
+    function updateMediaBtns() {
+      const hm = document.getElementById('btn-h-mic'), hc = document.getElementById('btn-h-cam');
+      const pm = document.getElementById('btn-p-mic'), pc = document.getElementById('btn-p-cam');
+      const qh = document.getElementById('btn-quick-media-host'), qp = document.getElementById('btn-quick-media-player');
+      const bothOn = S.micOn && S.camOn;
+      if (qh) qh.classList.toggle('hidden', bothOn);
+      if (qp) qp.classList.toggle('hidden', bothOn);
+      if (hm) { hm.className = S.micOn ? 'btn-success' : 'btn-danger'; hm.textContent = S.micOn ? '🎙️ MIC: BẬT' : '🔇 MIC: TẮT'; }
+      if (hc) { hc.className = S.camOn ? 'btn-success' : 'btn-danger'; hc.textContent = S.camOn ? '📹 CAM: BẬT' : '📷 CAM: TẮT'; }
+      if (pm) { pm.className = S.micOn ? 'btn-success' : 'btn-danger'; pm.textContent = S.micOn ? '🎙️ Mic: Bật' : '🔇 Mic: Tắt'; }
+      if (pc) { pc.className = S.camOn ? 'btn-success' : 'btn-danger'; pc.textContent = S.camOn ? '📹 Cam: Bật' : '📷 Cam: Tắt'; }
+    }
+
+    /* =========================================================================
+       6. FIRESTORE ROOM SYNC (CREATE / JOIN / POLL)
+    ========================================================================= */
+    function roomPayload() {
+      return {
+        roomCode: S.roomCode,
+        roomName: S.roomName,
+        status: S.status,
+        hostName: S.isHost ? S.playerName : S.hostName,
+        hostPeerId: S.isHost ? (S.myPeerId || S.hostPeerId || null) : (S.hostPeerId || null),
+        maxPlayers: S.maxPlayers,
+        deck: S.deck,
+        customRoles: S.customRoles,
+        phase: S.phase,
+        nightNum: S.nightNum,
+        dealt: S.dealt,
+        players: S.players,
+        logs: S.logs.slice(-25),
+        updatedAt: Date.now()
+      };
+    }
+
+    async function patchRoom() {
+      if (!S.roomCode) return;
+      const res = await fsFetch(`${FS_ROOMS}/${encodeURIComponent(S.roomCode)}?key=${API_KEY}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ fields: toFsFields(roomPayload()) })
+      }, 6000);
+      if (!res.ok) { const e = new Error('HTTP_' + res.status); e.status = res.status; throw e; }
+    }
+
+    async function patchHostPeerId(peerId) {
+      if (!S.roomCode || !peerId) return;
+      await fsFetch(`${FS_ROOMS}/${encodeURIComponent(S.roomCode)}?updateMask.fieldPaths=hostPeerId&updateMask.fieldPaths=updatedAt&key=${API_KEY}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ fields: toFsFields({ hostPeerId: peerId, updatedAt: Date.now() }) })
+      }, 6000).catch(() => {});
+    }
+
+    async function patchPlayersOnly() {
+      if (!S.roomCode) return;
+      await fsFetch(`${FS_ROOMS}/${encodeURIComponent(S.roomCode)}?updateMask.fieldPaths=players&updateMask.fieldPaths=updatedAt&key=${API_KEY}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ fields: toFsFields({ players: S.players, updatedAt: Date.now() }) })
+      }, 6000).catch(() => {});
+    }
+
+    async function confirmDeckAndOpenRoom() {
+      if (deckTotal() !== S.maxPlayers) { toast(`Cần chọn đúng ${S.maxPlayers} lá bài!`, 'warning'); return; }
+      const btn = document.getElementById('btn-confirm-deck');
+      btn.disabled = true; btn.textContent = 'Đang mở phòng...';
+      try {
+        if (!S.editFromRoom) {
+          S.status = 'open'; S.hostName = S.playerName;
+          S.players = emptySeats(S.maxPlayers);
+          S.dealt = false; S.phase = 'CHỜ CHIA BÀI'; S.nightNum = 1;
+          S.logs = [`[${nowTime()}] Mở phòng #${S.roomCode} (${S.maxPlayers} ghế + 1 Quản trò).`];
+        } else {
+          S.dealt = false;
+          addLog(`Cập nhật bộ bài (${S.maxPlayers} lá).`);
+        }
+        await patchRoom();
+        S.renderedSeatCount = 0; // Force fresh grid build
+        renderRoom();
+        showScreen('room');
+        startPolling();
+        initPeer();
+        updateMediaBtns();
+        toast(`Phòng #${S.roomCode} đã mở! Bấm "📹 Bật Cam & Mic" để lên hình.`, 'success');
+      } catch (e) {
+        if (e.status === 403) { toast('Lỗi 403: Hãy mở Firestore Rules!', 'error'); openModal('modal-rules'); }
+        else toast('Không thể mở phòng, kiểm tra mạng!', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'MỞ PHÒNG & VÀO GAME →';
+      }
+    }
+
+    async function joinRoom(btnId = 'btn-join-room') {
+      clearLobbyErr();
+      const name = document.getElementById('input-player-name').value.trim();
+      const raw = document.getElementById('input-room-code').value.trim();
+      if (!name) { showJoinErr('⚠️ Vui lòng nhập tên hiển thị của bạn!'); return; }
+      if (!raw) { showJoinErr('⚠️ Vui lòng nhập mã phòng!'); return; }
+      saveNickname(name);
+
+      const btn = document.getElementById(btnId);
+      const oldTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang vào...'; }
+
+      try {
+        const clean = raw.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        const r = await fsFetch(`${FS_ROOMS}/${encodeURIComponent(clean)}?key=${API_KEY}`, { method: 'GET' }, 8000);
+        if (r.status === 403) { showJoinErr('❌ Lỗi 403: Firestore đang khóa Rules!'); openModal('modal-rules'); return; }
+        if (!r.ok) { showJoinErr(`❌ Phòng "#${clean}" không tồn tại hoặc đã bị đóng!`); return; }
+
+        const room = fromFsFields((await r.json()).fields);
+        if (!room || room.status !== 'open') { showJoinErr(`❌ Phòng "#${clean}" đã bị đóng!`); return; }
+
+        const maxP = room.maxPlayers || 10;
+        const players = Array.isArray(room.players) && room.players.length === maxP ? room.players : emptySeats(maxP);
+        let idx = players.findIndex(p => p && p.uid === CLIENT_ID);
+        if (idx === -1) idx = players.findIndex(p => !p || !p.name);
+        if (idx === -1) idx = players.findIndex(p => p && p.isBot);
+        if (idx === -1) { showJoinErr(`❌ Phòng đã đủ sĩ số (${maxP}/${maxP} người)!`); return; }
+
+        players[idx] = { ...players[idx], seat: idx, uid: CLIENT_ID, peerId: S.myPeerId || null, name, isBot: false };
+
+        const pr = await fsFetch(`${FS_ROOMS}/${encodeURIComponent(clean)}?updateMask.fieldPaths=players&updateMask.fieldPaths=updatedAt&key=${API_KEY}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ fields: toFsFields({ players, updatedAt: Date.now() }) })
+        }, 8000);
+        if (!pr.ok) { showJoinErr(`❌ Lỗi ghi ghế (HTTP ${pr.status}). Thử lại!`); return; }
+
+        S.isHost = false; S.previewPlayer = false; S.roomCode = clean;
+        S.roomName = room.roomName || 'Bí Ẩn Làng Ma Sói';
+        S.hostName = room.hostName || 'Quản Trò';
+        S.hostPeerId = room.hostPeerId || null;
+        S.maxPlayers = maxP; S.deck = room.deck || {};
+        S.customRoles = Array.isArray(room.customRoles) ? room.customRoles : [];
+        S.players = players; S.mySeat = idx;
+        S.phase = room.phase || 'CHỜ CHIA BÀI'; S.nightNum = room.nightNum || 1;
+        S.dealt = !!room.dealt;
+
+        S.renderedSeatCount = 0;
+        if (S.musicOn) startMusic();
+        renderRoom();
+        showScreen('room');
+        startPolling();
+        initPeer();
+        updateMediaBtns();
+        toast(`Đã vào phòng #${clean} (Ghế #${String(idx + 1).padStart(2, '0')})!`, 'success');
+      } catch (e) {
+        showJoinErr(e.name === 'AbortError' ? '❌ Mạng chậm (>8 giây). Hãy thử lại!' : '❌ Lỗi kết nối: ' + (e.message || 'Thử lại!'));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+      }
+    }
+
+    function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } isPolling = false; }
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(async () => {
+        if (isPolling || !S.roomCode || S.screen !== 'room') return;
+        isPolling = true;
+        try {
+          const r = await fsFetch(`${FS_ROOMS}/${encodeURIComponent(S.roomCode)}?key=${API_KEY}`, { method: 'GET' }, 5000);
+          if (!r.ok) return;
+          const d = fromFsFields((await r.json()).fields);
+          if (!d) return;
+
+          if (d.status === 'closed' && !S.isHost) {
+            stopPolling(); leaveRoomCleanup();
+            showScreen('lobby'); showJoinErr('🚪 Chủ phòng đã đóng phòng này.'); return;
+          }
+
+          S.roomName = d.roomName || S.roomName;
+          S.hostName = d.hostName || S.hostName;
+          if (!S.isHost) S.hostPeerId = d.hostPeerId || null;
+          S.maxPlayers = d.maxPlayers || S.maxPlayers;
+          if (Array.isArray(d.customRoles)) S.customRoles = d.customRoles;
+          if (Array.isArray(d.players)) S.players = d.players;
+          S.dealt = !!d.dealt;
+          S.phase = d.phase || 'CHỜ CHIA BÀI';
+          S.nightNum = d.nightNum || 1;
+          if (Array.isArray(d.logs)) S.logs = d.logs;
+
+          // Enforce Host remote mute / cam-off / kick on Player
+          if (!S.isHost) {
+            const me = S.players[S.mySeat];
+            if (!me || me.uid !== CLIENT_ID) {
+              stopPolling(); leaveRoomCleanup();
+              showScreen('lobby'); showJoinErr('🚪 Bạn đã bị Chủ phòng mời ra khỏi phòng.'); return;
+            }
+            if ((me.mutedByHost || me.eliminated) && S.localStream) {
+              S.localStream.getAudioTracks().forEach(t => { if (!t._isDummy) t.enabled = false; });
+            }
+            if (me.camOffByHost && S.localStream) {
+              S.localStream.getVideoTracks().forEach(t => { if (!t._isDummy) t.enabled = false; });
+            }
+          }
+
+          renderRoom();
+          syncPeerConnections(false);
+          attachAllMediaStreams();
+        } catch (e) {} finally { isPolling = false; }
+      }, 1500);
+    }
+
+    /* =========================================================================
+       7. NON-DESTRUCTIVE ROOM RENDERER (NEVER WIPES <video> ELEMENTS)
+    ========================================================================= */
+    function buildSeatGridDOM(n) {
+      const grid = document.getElementById('seats-grid');
+      grid.className = 'seats-grid' + (n >= 13 ? ' cols-5' : '');
+      grid.innerHTML = '';
+      const colors = ['#1e3a5f', '#3b1d4a', '#1b4332', '#4a2511', '#2b2d42'];
+
+      for (let i = 0; i < n; i++) {
+        const num = String(i + 1).padStart(2, '0');
+        const card = document.createElement('div');
+        card.id = 'seat-card-' + i;
+        card.className = 'seat-card';
+        card.innerHTML = `
+          <div class="seat-video-wrap">
+            <video id="sv-${i}" autoplay playsinline webkit-playsinline class="hidden"></video>
+            <div id="sf-${i}" class="flex flex-col items-center">
+              <div id="sav-${i}" class="avatar-circle" style="background:${colors[i % 5]}">#${num}</div>
+            </div>
+            <div id="sname-${i}" class="seat-name-tag">#${num}</div>
+            <div id="shost-${i}" class="seat-host-btns hidden">
+              <button id="shmic-${i}" class="seat-mini-btn" onclick="hToggleMic(${i})">🎙️ Mic</button>
+              <button id="shcam-${i}" class="seat-mini-btn" onclick="hToggleCam(${i})">📹 Cam</button>
+              <button id="shelim-${i}" class="seat-mini-btn warn" onclick="hElim(${i})">× Loại</button>
+              <button class="seat-mini-btn warn" onclick="hKick(${i})">Kick</button>
+            </div>
+            <div id="shand-${i}" class="hidden" style="position:absolute;bottom:6px;left:6px;z-index:6;background:#f59e0b;color:#0a101d;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:800;">✋ Giơ tay</div>
+            <div class="conn-badge"><span class="dot dot-red" id="sdot-${i}"></span></div>
+            <div id="selim-${i}" class="eliminated-overlay hidden"><span class="eliminated-badge">✕ ĐÃ BỊ LOẠI</span></div>
+          </div>
+          <div id="srole-${i}" class="seat-role-bar"><span style="color:#64748b;">Ghế trống...</span></div>
+        `;
+        grid.appendChild(card);
+      }
+      S.renderedSeatCount = n;
+    }
+
+    function renderRoom() {
+      const hostView = S.isHost && !S.previewPlayer;
+      const n = S.maxPlayers;
+      if (S.renderedSeatCount !== n) buildSeatGridDOM(n);
+
+      const joined = S.players.filter(p => p && p.name).length;
+      document.getElementById('rm-code').textContent = S.roomCode || '5065';
+      document.getElementById('rm-name').textContent = '• ' + S.roomName;
+      document.getElementById('rm-occ').textContent = `${joined + 1}/${n + 1} TRONG PHÒNG`;
+      document.getElementById('grid-n-txt').textContent = n;
+      document.getElementById('grid-tot-txt').textContent = n + 1;
+      document.getElementById('host-cam-label').textContent = S.isHost ? S.playerName : S.hostName;
+      document.getElementById('rm-phase').textContent = hostView ? S.phase : (S.phase.includes('ĐÊM') ? `ĐÊM ${S.nightNum}` : S.phase);
+
+      // Toggle Host vs Player UI visibility
+      document.getElementById('host-top-actions').classList.toggle('hidden', !hostView);
+      document.getElementById('btn-back-host').classList.toggle('hidden', !(S.isHost && S.previewPlayer));
+      document.getElementById('btn-player-leave-top').classList.toggle('hidden', hostView || S.isHost);
+      document.getElementById('host-timer-btns').classList.toggle('hidden', !hostView);
+      document.getElementById('host-self-media').classList.toggle('hidden', !hostView);
+      document.getElementById('host-side-tools').classList.toggle('hidden', !hostView);
+      document.getElementById('host-bottom-bar').classList.toggle('hidden', !hostView);
+      document.getElementById('player-side-card').classList.toggle('hidden', hostView);
+      document.getElementById('player-bottom-bar').classList.toggle('hidden', hostView);
+
+      if (hostView) {
+        document.getElementById('rm-role-who').textContent = `CHỦ PHÒNG: ${S.playerName}`;
+        renderLogs();
+        renderRoleSummary();
+      } else {
+        const me = S.players[S.mySeat];
+        document.getElementById('rm-role-who').textContent = `NGƯỜI CHƠI: ${(me && me.name) || S.playerName}`;
+        renderSecretCard(me);
+      }
+
+      // In-place updates for each seat card (preserves <video> stream!)
+      for (let i = 0; i < n; i++) {
+        const p = S.players[i] || { seat: i, name: null };
+        const num = String(i + 1).padStart(2, '0');
+        const isMe = !hostView && i === S.mySeat;
+        const role = p.roleId ? roleById(p.roleId) : null;
+
+        const card = document.getElementById('seat-card-' + i);
+        if (card) card.className = `seat-card ${isMe ? 'is-me' : ''} ${p.eliminated ? 'eliminated' : ''}`;
+
+        const vid = document.getElementById('sv-' + i);
+        if (vid) vid.classList.toggle('mirror', isMe);
+
+        const av = document.getElementById('sav-' + i);
+        if (av) {
+          av.textContent = p.name ? p.name.trim().split(' ').pop().slice(0, 2).toUpperCase() : '#' + num;
+          av.style.borderStyle = p.name ? 'solid' : 'dashed';
+        }
+
+        const nm = document.getElementById('sname-' + i);
+        if (nm) nm.textContent = `#${num}${p.name ? ' ' + p.name : ''}${isMe ? ' (BẠN)' : ''}`;
+
+        const hBox = document.getElementById('shost-' + i);
+        if (hBox) hBox.classList.toggle('hidden', !(hostView && p.name));
+
+        if (hostView && p.name) {
+          const hm = document.getElementById('shmic-' + i);
+          const hc = document.getElementById('shcam-' + i);
+          const he = document.getElementById('shelim-' + i);
+          if (hm) { hm.textContent = p.mutedByHost ? '🔇 Mở' : '🎙️ Mic'; hm.className = 'seat-mini-btn ' + (p.mutedByHost ? 'warn' : ''); }
+          if (hc) { hc.textContent = p.camOffByHost ? '📷 Mở' : '📹 Cam'; hc.className = 'seat-mini-btn ' + (p.camOffByHost ? 'warn' : ''); }
+          if (he) { he.textContent = p.eliminated ? '↺ Sống' : '× Loại'; he.className = 'seat-mini-btn ' + (p.eliminated ? 'ok' : 'warn'); }
+        }
+
+        const hand = document.getElementById('shand-' + i);
+        if (hand) hand.classList.toggle('hidden', !p.handRaised);
+
+        const elim = document.getElementById('selim-' + i);
+        if (elim) elim.classList.toggle('hidden', !p.eliminated);
+
+        const rBar = document.getElementById('srole-' + i);
+        if (rBar) {
+          if (!p.name) rBar.innerHTML = `<span style="color:#64748b;">Đang chờ người chơi...</span>`;
+          else if (hostView) rBar.innerHTML = role ? `<span>${role.icon}</span><strong style="color:#f5d77f;" class="truncate">${role.name.toUpperCase()}</strong>` : `<span style="color:#fde68a;">Chưa chia bài</span>`;
+          else if (isMe) rBar.innerHTML = role ? `<span>${S.hideCard ? '❓' : role.icon}</span><strong style="color:#f5d77f;" class="truncate">${S.hideCard ? 'Đang úp' : role.name.toUpperCase() + ' (Bạn)'}</strong>` : `<span style="color:#fde68a;">Chờ chia bài...</span>`;
+          else rBar.innerHTML = `<span style="color:#9ca3af;">❓ Lá bài: ???</span>`;
+        }
+      }
+      attachAllMediaStreams();
+    }
+
+    function renderRoleSummary() {
+      document.getElementById('role-sum-cnt').textContent = S.maxPlayers;
+      document.getElementById('role-sum-status').textContent = S.dealt ? 'Đã chia' : 'Chưa xáo';
+      const el = document.getElementById('role-summary-list');
+      el.innerHTML = Object.entries(S.deck).map(([id, cnt]) => {
+        const r = roleById(id);
+        return r ? `<span class="role-chip">${r.icon} ${cnt} ${r.name}</span>` : '';
+      }).join('');
+    }
+
+    function renderSecretCard(me) {
+      const fc = document.getElementById('my-flip-card');
+      const role = me && me.roleId ? roleById(me.roleId) : null;
+      if (!role) {
+        fc.classList.remove('flipped');
+        document.getElementById('my-card-hint').textContent = 'Chờ Quản trò chia bài...';
+        document.getElementById('my-role-txt').textContent = 'Chưa chia';
+        return;
+      }
+      document.getElementById('my-c-ico').textContent = role.icon;
+      document.getElementById('my-c-name').textContent = role.name.toUpperCase();
+      document.getElementById('my-c-desc').textContent = role.desc;
+      const f = document.getElementById('my-c-fac');
+      f.textContent = role.faction === 'wolf' ? 'Phe Ma Sói' : (role.faction === 'third' ? 'Phe Thứ 3' : 'Phe Dân Làng');
+      f.className = 'faction-tag ' + (role.faction === 'wolf' ? 'fac-wolf' : (role.faction === 'third' ? 'fac-third' : 'fac-villager'));
+      document.getElementById('my-role-txt').textContent = S.hideCard ? 'Đang úp' : role.name.toUpperCase();
+      fc.classList.toggle('flipped', !S.hideCard);
+      document.getElementById('btn-hide-card').textContent = S.hideCard ? '👁️ Mở xem lá bài' : '🙈 Ẩn / Úp lá bài';
+    }
+
+    /* =========================================================================
+       8. GAME ACTIONS, DECK, AUDIO & HELPERS
+    ========================================================================= */
+    async function handleShuffleAndDeal() {
+      const pool = [];
+      Object.entries(S.deck).forEach(([id, c]) => { for (let i = 0; i < c; i++) pool.push(id); });
+      if (pool.length !== S.maxPlayers) { toast(`Cần đủ ${S.maxPlayers} lá bài!`, 'warning'); return; }
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      for (let i = 0; i < S.maxPlayers; i++) {
+        if (S.players[i]) { S.players[i].roleId = pool[i]; S.players[i].eliminated = false; S.players[i].handRaised = false; }
+      }
+      S.dealt = true; S.phase = 'ĐÊM 1'; S.nightNum = 1; S.hideCard = false;
+      addLog(`Đã xáo và chia ${pool.length} lá bài cho cả phòng!`);
+      await patchRoom().catch(() => {});
+      renderRoom();
+      toast('🃏 Đã xáo & chia bài thành công!', 'success');
+    }
+
+    async function fillBots() {
+      const names = ['Minh Quân', 'Thu Trang', 'Tuấn Anh', 'Ngọc Ánh', 'Tiến Đạt', 'Linh Chi', 'Duy Khánh', 'Thanh Hà', 'Hoàng Long', 'Bảo Ngọc', 'Đức Minh', 'Phương Thảo', 'Quốc Huy', 'Hải Yến', 'Văn Nam', 'Kiều Anh'];
+      for (let i = 0; i < S.maxPlayers; i++) if (!S.players[i].name) { S.players[i].name = names[i % names.length]; S.players[i].isBot = true; }
+      await patchRoom().catch(() => {}); renderRoom();
+      toast('Đã điền người chơi mẫu!', 'success');
+    }
+
+    function togglePreviewPlayer() { S.previewPlayer = !S.previewPlayer; S.mySeat = 0; renderRoom(); }
+    async function toggleAllMics() {
+      S.allMuted = !S.allMuted;
+      S.players.forEach(p => { if (p && p.name) p.mutedByHost = S.allMuted; });
+      document.getElementById('btn-top-all-mic').textContent = S.allMuted ? '🎙️ Mở Mic Phòng' : '🔇 Tắt Mic Phòng';
+      await patchRoom().catch(() => {}); renderRoom();
+    }
+    async function toggleAllCams() {
+      S.allCamOff = !S.allCamOff;
+      S.players.forEach(p => { if (p && p.name) p.camOffByHost = S.allCamOff; });
+      document.getElementById('btn-top-all-cam').textContent = S.allCamOff ? '📹 Mở Cam Phòng' : '📷 Tắt Cam Phòng';
+      await patchRoom().catch(() => {}); renderRoom();
+    }
+    async function hToggleMic(i) { S.players[i].mutedByHost = !S.players[i].mutedByHost; await patchRoom().catch(() => {}); renderRoom(); }
+    async function hToggleCam(i) { S.players[i].camOffByHost = !S.players[i].camOffByHost; await patchRoom().catch(() => {}); renderRoom(); }
+    async function hElim(i) { S.players[i].eliminated = !S.players[i].eliminated; if (S.players[i].eliminated) S.players[i].mutedByHost = true; await patchRoom().catch(() => {}); renderRoom(); }
+    async function hKick(i) {
+      const nm = S.players[i].name;
+      S.players[i] = { seat: i, uid: null, peerId: null, name: null, roleId: null, mutedByHost: false, camOffByHost: false, eliminated: false, handRaised: false, isBot: false };
+      addLog(`Đã mời ${nm} ra khỏi ghế #${String(i + 1).padStart(2, '0')}.`);
+      await patchRoom().catch(() => {}); renderRoom();
+    }
+    async function setPhase(p) { S.phase = p; addLog('Giai đoạn: ' + p); await patchRoom().catch(() => {}); renderRoom(); }
+    async function nextNight() { if (S.phase.includes('NGÀY') || S.phase.includes('PHIẾU')) S.nightNum++; S.phase = `ĐÊM ${S.nightNum}`; addLog('Bắt đầu ' + S.phase); await patchRoom().catch(() => {}); renderRoom(); }
+    async function toggleHand() { if (!S.players[S.mySeat]) return; S.players[S.mySeat].handRaised = !S.players[S.mySeat].handRaised; await patchPlayersOnly(); renderRoom(); }
+    function toggleHideCard() { S.hideCard = !S.hideCard; renderRoom(); }
+
+    function leaveRoomCleanup() {
+      S.calls.forEach(c => { try { c.close(); } catch (e) {} });
+      S.calls.clear(); S.remoteStreams.clear(); S.callAttempts.clear();
+      S.roomCode = null;
+    }
+    async function closeRoomHost() {
+      S.status = 'closed'; await patchRoom().catch(() => {});
+      stopPolling(); leaveRoomCleanup(); showScreen('lobby'); toast('Đã đóng phòng.', 'info');
+    }
+    function leaveRoom() { stopPolling(); leaveRoomCleanup(); showScreen('lobby'); toast('Đã rời phòng.', 'info'); }
+
+    // Deck & Setup
+    function goStart() { if (S.musicOn) startMusic(); showScreen('lobby'); }
+    function goHostSetup() {
+      const n = document.getElementById('input-player-name').value.trim();
+      if (!n) { showJoinErr('⚠️ Vui lòng nhập tên hiển thị của bạn!'); return; }
+      saveNickname(n); clearLobbyErr();
+      S.isHost = true; S.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('setup-code-txt').textContent = '#' + S.roomCode;
+      document.getElementById('setup-count-val').textContent = S.maxPlayers;
+      showScreen('host-setup');
+    }
+    function regenCode() { S.roomCode = String(Math.floor(1000 + Math.random() * 9000)); document.getElementById('setup-code-txt').textContent = '#' + S.roomCode; }
+    function changeMaxPlayers(d) { S.maxPlayers = Math.min(16, Math.max(1, S.maxPlayers + d)); document.getElementById('setup-count-val').textContent = S.maxPlayers; }
+    function setMaxPlayers(n) { S.maxPlayers = Math.min(16, Math.max(1, n)); document.getElementById('setup-count-val').textContent = S.maxPlayers; }
+
+    function allRoles() { return [...BUILTIN_ROLES, ...S.customRoles]; }
+    function roleById(id) { return allRoles().find(r => r.id === id) || null; }
+    function deckTotal() { return Object.values(S.deck).reduce((a, b) => a + (Number(b) || 0), 0); }
+    function emptySeats(n) {
+      return Array.from({ length: n }, (_, i) => ({
+        seat: i, uid: null, peerId: null, name: null, roleId: null,
+        mutedByHost: false, camOffByHost: false, eliminated: false, handRaised: false, isBot: false
+      }));
+    }
+
+    function autoBalanceDeck() {
+      const n = S.maxPlayers, d = {};
+      if (n === 1) d.ma_soi = 1;
+      else if (n <= 4) { d.ma_soi = 1; d.tien_tri = 1; d.dan_lang = n - 2; }
+      else if (n <= 7) { d.ma_soi = 2; d.tien_tri = 1; d.bao_ve = 1; d.dan_lang = n - 4; }
+      else if (n <= 10) {
+        d.ma_soi = 2; d.tien_tri = 1; d.phu_thuy = 1; d.bao_ve = 1; d.tho_san = 1; d.than_tinh_yeu = 1;
+        d.dan_lang = Math.max(1, n - 7);
+        if (n === 10) { d.gia_lang = 1; d.dan_lang = 2; }
+      } else {
+        d.ma_soi = 3; d.tien_tri = 1; d.phu_thuy = 1; d.bao_ve = 1; d.tho_san = 1; d.than_tinh_yeu = 1; d.gia_lang = 1; d.soi_dau_dan = 1;
+        d.dan_lang = n - 10;
+      }
+      S.deck = d; renderDeck();
+    }
+    function resetDeck() { S.deck = {}; renderDeck(); }
+    function adjRole(id, d) { const next = Math.max(0, (S.deck[id] || 0) + d); if (next === 0) delete S.deck[id]; else S.deck[id] = next; renderDeck(); }
+    function openDeckScreen(fromRoom) {
+      S.editFromRoom = fromRoom;
+      if (!fromRoom) {
+        S.roomName = document.getElementById('setup-room-name').value.trim() || 'Bí Ẩn Làng Ma Sói';
+        if (deckTotal() !== S.maxPlayers) autoBalanceDeck();
+      }
+      renderDeck(); showScreen('deck');
+    }
+    function deckBack() { showScreen(S.editFromRoom ? 'room' : 'host-setup'); }
+
+    function renderDeck() {
+      const tot = deckTotal(), req = S.maxPlayers;
+      document.getElementById('deck-target-txt').textContent = req;
+      document.getElementById('deck-sel-cnt').textContent = tot;
+      document.getElementById('deck-req-cnt').textContent = req;
+      const b = document.getElementById('deck-badge');
+      if (tot === req) { b.textContent = '✓ Đủ số lượng'; b.style.background = '#065f46'; b.style.color = '#a7f3d0'; }
+      else if (tot < req) { b.textContent = `Thiếu ${req - tot} lá`; b.style.background = '#78350f'; b.style.color = '#fde68a'; }
+      else { b.textContent = `Dư ${tot - req} lá`; b.style.background = '#7f1d1d'; b.style.color = '#fecaca'; }
+
+      document.getElementById('btn-confirm-deck').textContent = S.editFromRoom ? 'LƯU BỘ BÀI & QUAY LẠI' : 'MỞ PHÒNG & VÀO GAME →';
+
+      const cont = document.getElementById('deck-container');
+      cont.innerHTML = '';
+      const roles = allRoles();
+      CAT_HEADERS.forEach(h => {
+        const list = roles.filter(r => r.cat === h.cat);
+        if (!list.length) return;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <div class="row-header"><span class="row-badge">${h.title}</span><span style="font-size:11px;color:#fde68a;">${list.length} lá</span></div>
+          <div class="deck-grid">
+            ${list.map(r => {
+              const cnt = S.deck[r.id] || 0;
+              const fCls = r.faction === 'wolf' ? 'fac-wolf' : (r.faction === 'third' ? 'fac-third' : 'fac-villager');
+              const fTxt = r.faction === 'wolf' ? 'Ma Sói' : (r.faction === 'third' ? 'Phe 3' : 'Dân Làng');
+              return `
+                <div class="role-card ${cnt > 0 ? 'active' : ''}">
+                  <div>
+                    <div class="role-art">
+                      <span class="faction-tag ${fCls}">${fTxt}</span>
+                      <div class="role-icon">${r.icon}</div>
+                      <div class="role-desc">${r.desc}</div>
+                    </div>
+                    <div class="role-name truncate">${r.name}</div>
+                  </div>
+                  <div class="stepper">
+                    <button onclick="adjRole('${r.id}',-1)">−</button>
+                    <span style="color:${cnt > 0 ? '#f5d77f' : '#64748b'};">${cnt}</span>
+                    <button onclick="adjRole('${r.id}',1)">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        cont.appendChild(wrap);
+      });
+    }
+
+    function saveCustomRole() {
+      const name = document.getElementById('cc-name').value.trim();
+      if (!name) { toast('Vui lòng nhập tên lá bài!', 'warning'); return; }
+      const r = { id: 'c_' + Date.now(), name, faction: document.getElementById('cc-fac').value, desc: document.getElementById('cc-desc').value.trim() || 'Vai trò tùy chỉnh.', icon: document.getElementById('cc-ico').value.trim() || '🃏', cat: 5 };
+      S.customRoles.push(r); S.deck[r.id] = 1;
+      closeModal('modal-custom-card'); renderDeck();
+      toast(`Đã thêm "${name}"!`, 'success');
+    }
+
+    // Share & QR
+    function openShareModal() {
+      const code = S.roomCode || '5065';
+      const url = `${window.location.origin}${window.location.pathname}?room=${code}`;
+      document.getElementById('share-big-code').textContent = code;
+      document.getElementById('share-link-txt').textContent = url;
+      const qr = document.getElementById('share-qr-img');
+      qr.style.display = 'block';
+      document.getElementById('share-qr-fb').classList.add('hidden');
+      qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&margin=6&data=${encodeURIComponent(url)}`;
+      openModal('modal-share');
+    }
+    function copyInviteLink() { copyText(`${window.location.origin}${window.location.pathname}?room=${S.roomCode}`, 'Đã sao chép Link mời!'); }
+    function copyRoomCode() { copyText(S.roomCode, `Đã sao chép mã #${S.roomCode}!`); }
+    function copyTikTokInvite() {
+      const url = `${window.location.origin}${window.location.pathname}?room=${S.roomCode}`;
+      copyText(`🐺 Vào chơi Ma Sói cùng mình! Mã phòng: #${S.roomCode} — Link vào nhanh: ${url}`, 'Đã sao chép mẫu mời TikTok!');
+    }
+
+    // Logs & Timer
+    function nowTime() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    function addLog(t) { S.logs.push(`[${nowTime()}] ${t}`); renderLogs(); }
+    function renderLogs() { const el = document.getElementById('gm-logs'); if (el) { el.innerHTML = S.logs.map(x => `<div>• ${x}</div>`).join(''); el.scrollTop = el.scrollHeight; } }
+    function addGmNote() { const i = document.getElementById('gm-note-in'); if (!i.value.trim()) return; addLog(i.value.trim()); i.value = ''; patchRoom().catch(() => {}); }
+    function clearLogs() { S.logs = []; renderLogs(); }
+    function renderTimer() { document.getElementById('rm-timer').textContent = `${String(Math.floor(S.timer / 60)).padStart(2, '0')}:${String(S.timer % 60).padStart(2, '0')}`; }
+    function toggleTimer() { S.timerOn = !S.timerOn; document.getElementById('btn-tm-tog').textContent = S.timerOn ? '⏸' : '▶'; }
+    function addTimer(sec) { S.timer = Math.max(0, S.timer + sec); renderTimer(); }
+
+    // UI Utilities
+    function showScreen(name) {
+      ['welcome', 'lobby', 'host-setup', 'deck', 'room'].forEach(s => {
+        const el = document.getElementById('screen-' + s);
+        if (el) el.classList.toggle('hidden', s !== name);
+      });
+      S.screen = name; window.scrollTo(0, 0);
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function toast(msg, type = 'info') {
+      const w = document.getElementById('toast-wrap');
+      const d = document.createElement('div');
+      d.className = 'toast-item ' + type; d.textContent = msg;
+      w.appendChild(d);
+      setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 250); }, 3000);
+    }
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(msg || 'Đã sao chép!', 'success'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function saveNickname(v) { S.playerName = v.trim(); localStorage.setItem('wolf_nick', S.playerName); }
+    function clearLobbyErr() { document.getElementById('lobby-err').classList.add('hidden'); }
+    function showJoinErr(msg) { const el = document.getElementById('lobby-err'); el.textContent = msg; el.classList.remove('hidden'); }
+
+    // Custom Backgrounds
+    function applyBg(key, secId, titleId, base) {
+      const sec = document.getElementById(secId), title = titleId ? document.getElementById(titleId) : null;
+      if (!sec) return;
+      const saved = localStorage.getItem('wolf_bg_' + key);
+      if (saved) { sec.style.backgroundImage = `url("${saved}")`; if (title) title.classList.add('hidden'); return; }
+      const exts = ['jpg', 'png', 'webp']; let i = 0;
+      const next = () => {
+        if (i >= exts.length) { sec.style.backgroundImage = ''; if (title) title.classList.remove('hidden'); return; }
+        const url = `${base}.${exts[i++]}`; const img = new Image();
+        img.onload = () => { sec.style.backgroundImage = `url("${url}")`; if (title) title.classList.add('hidden'); };
+        img.onerror = next; img.src = url;
+      };
+      next();
+    }
+    function applyAllBgs() { applyBg('welcome', 'screen-welcome', 'welcome-title-wrap', 'bg-welcome'); applyBg('lobby', 'screen-lobby', 'lobby-title-wrap', 'bg-lobby'); applyBg('host', 'screen-host-setup', 'host-title-wrap', 'bg-host'); }
+    function uploadBg(key, ev) {
+      const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = e => { try { localStorage.setItem('wolf_bg_' + key, e.target.result); applyAllBgs(); toast('Đã đổi ảnh nền!', 'success'); } catch (err) { toast('Ảnh quá lớn (>2MB)!', 'warning'); } };
+      r.readAsDataURL(f);
+    }
+    function resetBgs() { ['welcome', 'lobby', 'host'].forEach(k => localStorage.removeItem('wolf_bg_' + k)); applyAllBgs(); toast('Đã về ảnh nền mặc định.', 'info'); }
+
+    // WebAudio Ambient Music
+    let aCtx = null, mGain = null, mInt = null;
+    function startMusic() {
+      if (!S.musicOn) return;
+      try {
+        if (!aCtx) { aCtx = new (window.AudioContext || window.webkitAudioContext)(); mGain = aCtx.createGain(); mGain.gain.value = S.vol * 0.22; mGain.connect(aCtx.destination); }
+        if (aCtx.state === 'suspended') aCtx.resume();
+        if (mInt) clearInterval(mInt);
+        const notes = [110, 130.8, 146.8, 164.8, 196]; let step = 0;
+        const tick = () => {
+          if (!S.musicOn || !aCtx) return;
+          const now = aCtx.currentTime, o = aCtx.createOscillator(), g = aCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(notes[step++ % notes.length], now);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.35, now + 0.6); g.gain.exponentialRampToValueAtTime(0.001, now + 2.8);
+          o.connect(g); g.connect(mGain); o.start(now); o.stop(now + 2.9);
+        };
+        tick(); mInt = setInterval(tick, 2400);
+      } catch (e) {}
+    }
+    function toggleMusic() {
+      S.musicOn = !S.musicOn;
+      if (S.musicOn) startMusic(); else if (mInt) { clearInterval(mInt); mInt = null; }
+      if (mGain) mGain.gain.value = S.musicOn ? S.vol * 0.22 : 0;
+      document.querySelectorAll('.music-ico').forEach(e => e.textContent = S.musicOn ? '🔊' : '🔇');
+      const b = document.getElementById('btn-set-music');
+      if (b) { b.textContent = S.musicOn ? 'ĐANG BẬT' : 'ĐANG TẮT'; b.className = S.musicOn ? 'btn-success' : 'btn-danger'; }
+    }
+    function setVolume(v) { S.vol = Number(v) / 100; document.getElementById('vol-txt').textContent = v + '%'; if (mGain && S.musicOn) mGain.gain.value = S.vol * 0.22; }
+
+    /* =========================================================================
+       9. BOOTSTRAP & AUTO-UNLOCK AUDIO ON FIRST TAP
+    ========================================================================= */
+    window.addEventListener('click', () => {
+      if (S.screen === 'room') unlockAllAudio(false);
+    }, { passive: true });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const isInApp = /TikTok|musical_ly|BytedanceWebview|FBAN|FBAV|Zalo|Line/i.test(navigator.userAgent);
+      if (isInApp || !window.isSecureContext) {
+        const b = document.getElementById('inapp-banner');
+        const bt = document.getElementById('inapp-banner-txt');
+        if (!window.isSecureContext && bt) {
+          bt.innerHTML = '⚠️ Bạn đang mở bằng <strong>http:// hoặc file://</strong> nên trình duyệt chặn Cam &amp; Mic. Hãy mở bằng link <strong>https://</strong>!';
+        }
+        if (b) b.classList.remove('hidden');
+      }
+
+      if (S.playerName) document.getElementById('input-player-name').value = S.playerName;
+      applyAllBgs();
+      checkServer();
+      renderTimer();
+      setInterval(() => { if (S.timerOn && S.timer > 0) { S.timer--; renderTimer(); } }, 1000);
+
+      // Auto-skip Welcome screen if URL has ?room=XXXX
+      const rm = new URLSearchParams(window.location.search).get('room');
+      if (rm) {
+        const clean = rm.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        document.getElementById('input-room-code').value = clean;
+        document.getElementById('qj-code').textContent = clean;
+        document.getElementById('quick-join-box').classList.remove('hidden');
+        showScreen('lobby');
+      }
+    });
+  </script>
+</body>
+</html>
